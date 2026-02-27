@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 偏好设置</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .preference-container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .preference-section {
+            margin-bottom: 40px;
+        }
+        
+        .preference-section h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b6b;
+        }
+        
+        .preference-section p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+        
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tag {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+        
+        .tag:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        
+        .tag.active {
+            background-color: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        
+        .slider-container {
+            margin: 20px 0;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            cursor: pointer;
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .save-button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .save-button:hover {
+            background-color: #ff5252;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="preference-container">
+            <h2>偏好设置</h2>
+            
+            <!-- 旅游类型偏好 -->
+            <div class="preference-section">
+                <h3>旅游类型偏好</h3>
+                <p>选择您喜欢的旅游类型，我们将为您推荐相关内容</p>
+                <div class="tag-container" id="travelTypeTags">
+                    <!-- 动态加载热门标签 -->
+                </div>
+            </div>
+            
+            <!-- 地区偏好 -->
+            <div class="preference-section">
+                <h3>地区偏好</h3>
+                <p>选择您喜欢的旅游地区</p>
+                <div class="tag-container" id="regionTags">
+                    <div class="tag" data-value="北京">北京</div>
+                    <div class="tag" data-value="上海">上海</div>
+                    <div class="tag" data-value="广州">广州</div>
+                    <div class="tag" data-value="深圳">深圳</div>
+                    <div class="tag" data-value="成都">成都</div>
+                    <div class="tag" data-value="杭州">杭州</div>
+                    <div class="tag" data-value="西安">西安</div>
+                    <div class="tag" data-value="三亚">三亚</div>
+                    <div class="tag" data-value="丽江">丽江</div>
+                    <div class="tag" data-value="厦门">厦门</div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <input type="text" id="customRegion" placeholder="输入其他地区" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                    <button class="btn" onclick="addCustomRegion()" style="margin-left: 10px; padding: 8px 16px; background-color: #ff6b6b; color: white; border: none; border-radius: 4px; cursor: pointer;">添加</button>
+                </div>
+            </div>
+            
+            <!-- 景点类型偏好 -->
+            <div class="preference-section">
+                <h3>景点类型偏好</h3>
+                <p>选择您喜欢的景点类型</p>
+                <div class="tag-container" id="attractionTypeTags">
+                    <div class="tag" data-value="博物馆">博物馆</div>
+                    <div class="tag" data-value="公园">公园</div>
+                    <div class="tag" data-value="山">山</div>
+                    <div class="tag" data-value="水">水</div>
+                    <div class="tag" data-value="历史古迹">历史古迹</div>
+                    <div class="tag" data-value="主题乐园">主题乐园</div>
+                    <div class="tag" data-value="宗教场所">宗教场所</div>
+                    <div class="tag" data-value="文化艺术">文化艺术</div>
+                    <div class="tag" data-value="自然风光">自然风光</div>
+                    <div class="tag" data-value="城市地标">城市地标</div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <input type="text" id="customAttractionType" placeholder="输入其他景点类型" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                    <button class="btn" onclick="addCustomAttractionType()" style="margin-left: 10px; padding: 8px 16px; background-color: #ff6b6b; color: white; border: none; border-radius: 4px; cursor: pointer;">添加</button>
+                </div>
+            </div>
+            
+            <!-- 出行方式 -->
+            <div class="preference-section">
+                <h3>出行方式</h3>
+                <p>选择您偏好的出行方式</p>
+                <div class="tag-container" id="transportTags">
+                    <!-- 动态加载出行方式 -->
+                </div>
+            </div>
+            
+            <!-- 住宿偏好 -->
+            <div class="preference-section">
+                <h3>住宿偏好</h3>
+                <p>选择您偏好的住宿类型</p>
+                <div class="tag-container" id="accommodationTags">
+                    <!-- 动态加载住宿类型 -->
+                </div>
+            </div>
+            
+            <!-- 保存按钮 -->
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="save-button" id="savePreferences">保存偏好设置</button>
+                <p style="margin-top: 10px; font-size: 14px; color: #666;">提示：点击保存按钮即可修改已有的偏好设置</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 获取当前登录用户
+        function getCurrentUser() {
+            // 暂时硬编码为'1'，与数据库中的用户名匹配
+            // 后续可以修改为从localStorage获取
+            return '1';
+        }
+        
+        // 标签选择功能
+        function initTagSelection() {
+            const tagContainers = ['travelTypeTags', 'transportTags', 'accommodationTags', 'regionTags', 'attractionTypeTags'];
+            
+            tagContainers.forEach(containerId => {
+                const container = document.getElementById(containerId);
+                if (container) {
+                    const tags = container.querySelectorAll('.tag');
+                    tags.forEach(tag => {
+                        tag.addEventListener('click', function() {
+                            this.classList.toggle('active');
+                        });
+                    });
+                }
+            });
+        }
+        
+        // 添加自定义地区
+        function addCustomRegion() {
+            const customRegion = document.getElementById('customRegion').value.trim();
+            if (customRegion) {
+                const regionTags = document.getElementById('regionTags');
+                const existingTags = regionTags.querySelectorAll('.tag');
+                
+                // 检查是否已存在
+                let exists = false;
+                existingTags.forEach(tag => {
+                    if (tag.dataset.value === customRegion) {
+                        exists = true;
+                    }
+                });
+                
+                if (!exists) {
+                    const newTag = document.createElement('div');
+                    newTag.className = 'tag';
+                    newTag.dataset.value = customRegion;
+                    newTag.textContent = customRegion;
+                    newTag.addEventListener('click', function() {
+                        this.classList.toggle('active');
+                    });
+                    regionTags.appendChild(newTag);
+                }
+                
+                // 清空输入框
+                document.getElementById('customRegion').value = '';
+            }
+        }
+        
+        // 添加自定义景点类型
+        function addCustomAttractionType() {
+            const customType = document.getElementById('customAttractionType').value.trim();
+            if (customType) {
+                const typeTags = document.getElementById('attractionTypeTags');
+                const existingTags = typeTags.querySelectorAll('.tag');
+                
+                // 检查是否已存在
+                let exists = false;
+                existingTags.forEach(tag => {
+                    if (tag.dataset.value === customType) {
+                        exists = true;
+                    }
+                });
+                
+                if (!exists) {
+                    const newTag = document.createElement('div');
+                    newTag.className = 'tag';
+                    newTag.dataset.value = customType;
+                    newTag.textContent = customType;
+                    newTag.addEventListener('click', function() {
+                        this.classList.toggle('active');
+                    });
+                    typeTags.appendChild(newTag);
+                }
+                
+                // 清空输入框
+                document.getElementById('customAttractionType').value = '';
+            }
+        }
+        
+        // 加载用户偏好设置
+        function loadUserPreferences() {
+            const username = getCurrentUser();
+            console.log('当前用户:', username);
+            if (!username) {
+                alert('请先登录');
+                return;
+            }
+            
+            const url = `/api/user/preferences/get?username=${encodeURIComponent(username)}`;
+            console.log('请求URL:', url);
+            
+            fetch(url)
+                .then(response => {
+                    console.log('响应状态:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('加载的偏好:', data);
+                    if (data.status === 'success' && data.data) {
+                        const preference = data.data;
+                        console.log('用户偏好数据:', preference);
+                        
+                        // 加载地区偏好（不受动态标签影响）
+                        if (preference.preferredCities) {
+                            console.log('地区偏好:', preference.preferredCities);
+                            preference.preferredCities.forEach(city => {
+                                let tag = document.querySelector(`#regionTags .tag[data-value="${city}"]`);
+                                if (!tag) {
+                                    // 如果标签不存在，创建新标签
+                                    tag = document.createElement('div');
+                                    tag.className = 'tag';
+                                    tag.dataset.value = city;
+                                    tag.textContent = city;
+                                    tag.addEventListener('click', function() {
+                                        this.classList.toggle('active');
+                                    });
+                                    document.getElementById('regionTags').appendChild(tag);
+                                }
+                                tag.classList.add('active');
+                            });
+                        }
+                        
+                        // 加载景点类型偏好（不受动态标签影响）
+                        if (preference.preferredThemes) {
+                            console.log('景点类型偏好:', preference.preferredThemes);
+                            preference.preferredThemes.forEach(theme => {
+                                let tag = document.querySelector(`#attractionTypeTags .tag[data-value="${theme}"]`);
+                                if (!tag) {
+                                    // 如果标签不存在，创建新标签
+                                    tag = document.createElement('div');
+                                    tag.className = 'tag';
+                                    tag.dataset.value = theme;
+                                    tag.textContent = theme;
+                                    tag.addEventListener('click', function() {
+                                        this.classList.toggle('active');
+                                    });
+                                    document.getElementById('attractionTypeTags').appendChild(tag);
+                                }
+                                tag.classList.add('active');
+                            });
+                        }
+                        
+                        // 加载旅游类型偏好（可能是动态加载的）
+                        if (preference.preferredCategories) {
+                            console.log('旅游类型偏好:', preference.preferredCategories);
+                            preference.preferredCategories.forEach(category => {
+                                let tag = document.querySelector(`#travelTypeTags .tag[data-value="${category}"]`);
+                                if (tag) {
+                                    tag.classList.add('active');
+                                } else {
+                                    // 如果标签不存在，创建新标签
+                                    tag = document.createElement('div');
+                                    tag.className = 'tag active';
+                                    tag.dataset.value = category;
+                                    tag.textContent = category;
+                                    tag.addEventListener('click', function() {
+                                        this.classList.toggle('active');
+                                    });
+                                    document.getElementById('travelTypeTags').appendChild(tag);
+                                }
+                            });
+                        }
+                        
+                        // 加载出行方式（可能是动态加载的）
+                        if (preference.travelStyle) {
+                            console.log('出行方式:', preference.travelStyle);
+                            let tag = document.querySelector(`#transportTags .tag[data-value="${preference.travelStyle}"]`);
+                            if (tag) {
+                                tag.classList.add('active');
+                            } else {
+                                // 如果标签不存在，创建新标签
+                                tag = document.createElement('div');
+                                tag.className = 'tag active';
+                                tag.dataset.value = preference.travelStyle;
+                                tag.textContent = preference.travelStyle;
+                                tag.addEventListener('click', function() {
+                                    this.classList.toggle('active');
+                                });
+                                document.getElementById('transportTags').appendChild(tag);
+                            }
+                        }
+                        
+                        // 加载住宿偏好（可能是动态加载的）
+                        if (preference.accommodationPreference) {
+                            console.log('住宿偏好:', preference.accommodationPreference);
+                            let tag = document.querySelector(`#accommodationTags .tag[data-value="${preference.accommodationPreference}"]`);
+                            if (tag) {
+                                tag.classList.add('active');
+                            } else {
+                                // 如果标签不存在，创建新标签
+                                tag = document.createElement('div');
+                                tag.className = 'tag active';
+                                tag.dataset.value = preference.accommodationPreference;
+                                tag.textContent = preference.accommodationPreference;
+                                tag.addEventListener('click', function() {
+                                    this.classList.toggle('active');
+                                });
+                                document.getElementById('accommodationTags').appendChild(tag);
+                            }
+                        }
+                    } else {
+                        console.log('未找到用户偏好设置，尝试使用默认值');
+                    }
+                })
+                .catch(error => {
+                    console.error('加载用户偏好失败:', error);
+                });
+        }
+        
+        // 保存用户偏好设置
+        function saveUserPreferences() {
+            const username = getCurrentUser();
+            if (!username) {
+                alert('请先登录');
+                return;
+            }
+            
+            // 收集选中的旅游类型
+            const selectedTravelTypes = [];
+            document.querySelectorAll('#travelTypeTags .tag.active').forEach(tag => {
+                selectedTravelTypes.push(tag.dataset.value);
+            });
+            
+            // 收集选中的地区
+            const selectedRegions = [];
+            document.querySelectorAll('#regionTags .tag.active').forEach(tag => {
+                selectedRegions.push(tag.dataset.value);
+            });
+            
+            // 收集选中的景点类型
+            const selectedAttractionTypes = [];
+            document.querySelectorAll('#attractionTypeTags .tag.active').forEach(tag => {
+                selectedAttractionTypes.push(tag.dataset.value);
+            });
+            
+            // 收集出行方式
+            const selectedTransport = [];
+            document.querySelectorAll('#transportTags .tag.active').forEach(tag => {
+                selectedTransport.push(tag.dataset.value);
+            });
+            
+            // 收集住宿偏好
+            const selectedAccommodation = [];
+            document.querySelectorAll('#accommodationTags .tag.active').forEach(tag => {
+                selectedAccommodation.push(tag.dataset.value);
+            });
+            
+            // 构建偏好对象
+            const preference = {
+                preferredCategories: selectedTravelTypes,
+                preferredCities: selectedRegions,
+                preferredThemes: selectedAttractionTypes,
+                travelStyle: selectedTransport.length > 0 ? selectedTransport[0] : '',
+                accommodationPreference: selectedAccommodation.length > 0 ? selectedAccommodation[0] : ''
+            };
+            
+            // 发送保存请求
+            console.log('保存的偏好:', preference);
+            fetch(`/api/user/preferences/save?username=${encodeURIComponent(username)}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(preference)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('保存响应:', data);
+                if (data.status === 'success') {
+                    alert('偏好设置保存成功！');
+                } else {
+                    alert('保存失败：' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('保存用户偏好失败:', error);
+                alert('保存失败，请稍后重试');
+            });
+        }
+        
+        // 加载热门标签
+        function loadPopularTags() {
+            fetch('/api/recommendations/tags')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success' && data.tags && data.tags.length > 0) {
+                        const travelTypeTags = document.getElementById('travelTypeTags');
+                        travelTypeTags.innerHTML = '';
+                        
+                        data.tags.forEach(tag => {
+                            const tagElement = document.createElement('div');
+                            tagElement.className = 'tag';
+                            tagElement.dataset.value = tag;
+                            tagElement.textContent = tag;
+                            tagElement.addEventListener('click', function() {
+                                this.classList.toggle('active');
+                            });
+                            travelTypeTags.appendChild(tagElement);
+                        });
+                    } else {
+                        // 添加默认标签
+                        const defaultTags = ['历史文化', '自然风光', '美食', '购物', '探险', '休闲度假', '亲子', '蜜月', '自驾', '民俗'];
+                        const travelTypeTags = document.getElementById('travelTypeTags');
+                        travelTypeTags.innerHTML = '';
+                        
+                        defaultTags.forEach(tag => {
+                            const tagElement = document.createElement('div');
+                            tagElement.className = 'tag';
+                            tagElement.dataset.value = tag;
+                            tagElement.textContent = tag;
+                            tagElement.addEventListener('click', function() {
+                                this.classList.toggle('active');
+                            });
+                            travelTypeTags.appendChild(tagElement);
+                        });
+                    }
+                    
+                    // 加载出行和住宿类型
+                    loadTravelTypes();
+                })
+                .catch(error => {
+                    console.error('加载热门标签失败:', error);
+                    // 添加默认标签
+                    const defaultTags = ['历史文化', '自然风光', '美食', '购物', '探险', '休闲度假', '亲子', '蜜月', '自驾', '民俗'];
+                    const travelTypeTags = document.getElementById('travelTypeTags');
+                    travelTypeTags.innerHTML = '';
+                    
+                    defaultTags.forEach(tag => {
+                        const tagElement = document.createElement('div');
+                        tagElement.className = 'tag';
+                        tagElement.dataset.value = tag;
+                        tagElement.textContent = tag;
+                        tagElement.addEventListener('click', function() {
+                            this.classList.toggle('active');
+                        });
+                        travelTypeTags.appendChild(tagElement);
+                    });
+                    
+                    // 加载出行和住宿类型
+                    loadTravelTypes();
+                });
+        }
+        
+        // 加载出行和住宿类型
+        function loadTravelTypes() {
+            fetch('/api/recommendations/types')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // 加载出行方式
+                        const transportTags = document.getElementById('transportTags');
+                        transportTags.innerHTML = '';
+                        
+                        if (data.transportTypes && data.transportTypes.length > 0) {
+                            data.transportTypes.forEach(type => {
+                                const tag = document.createElement('div');
+                                tag.className = 'tag';
+                                tag.dataset.value = type;
+                                tag.textContent = type;
+                                tag.addEventListener('click', function() {
+                                    this.classList.toggle('active');
+                                });
+                                transportTags.appendChild(tag);
+                            });
+                        } else {
+                            // 添加默认出行方式
+                            const defaultTransportTypes = ['飞机', '高铁', '火车', '自驾', '汽车', '公交'];
+                            defaultTransportTypes.forEach(type => {
+                                const tag = document.createElement('div');
+                                tag.className = 'tag';
+                                tag.dataset.value = type;
+                                tag.textContent = type;
+                                tag.addEventListener('click', function() {
+                                    this.classList.toggle('active');
+                                });
+                                transportTags.appendChild(tag);
+                            });
+                        }
+                        
+                        // 加载住宿类型
+                        const accommodationTags = document.getElementById('accommodationTags');
+                        accommodationTags.innerHTML = '';
+                        
+                        if (data.accommodationTypes && data.accommodationTypes.length > 0) {
+                            data.accommodationTypes.forEach(type => {
+                                const tag = document.createElement('div');
+                                tag.className = 'tag';
+                                tag.dataset.value = type;
+                                tag.textContent = type;
+                                tag.addEventListener('click', function() {
+                                    this.classList.toggle('active');
+                                });
+                                accommodationTags.appendChild(tag);
+                            });
+                        } else {
+                            // 添加默认住宿类型
+                            const defaultAccommodationTypes = ['酒店', '青年旅社', '民宿', '度假村', '露营'];
+                            defaultAccommodationTypes.forEach(type => {
+                                const tag = document.createElement('div');
+                                tag.className = 'tag';
+                                tag.dataset.value = type;
+                                tag.textContent = type;
+                                tag.addEventListener('click', function() {
+                                    this.classList.toggle('active');
+                                });
+                                accommodationTags.appendChild(tag);
+                            });
+                        }
+                        
+                        // 加载用户偏好
+                        loadUserPreferences();
+                    }
+                })
+                .catch(error => {
+                    console.error('加载出行和住宿类型失败:', error);
+                    // 加载默认类型
+                    loadDefaultTravelTypes();
+                    // 加载用户偏好
+                    loadUserPreferences();
+                });
+        }
+        
+        // 加载默认出行和住宿类型
+        function loadDefaultTravelTypes() {
+            // 添加默认出行方式
+            const transportTags = document.getElementById('transportTags');
+            transportTags.innerHTML = '';
+            const defaultTransportTypes = ['飞机', '高铁', '火车', '自驾', '汽车', '公交'];
+            defaultTransportTypes.forEach(type => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.dataset.value = type;
+                tag.textContent = type;
+                tag.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                });
+                transportTags.appendChild(tag);
+            });
+            
+            // 添加默认住宿类型
+            const accommodationTags = document.getElementById('accommodationTags');
+            accommodationTags.innerHTML = '';
+            const defaultAccommodationTypes = ['酒店', '青年旅社', '民宿', '度假村', '露营'];
+            defaultAccommodationTypes.forEach(type => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.dataset.value = type;
+                tag.textContent = type;
+                tag.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                });
+                accommodationTags.appendChild(tag);
+            });
+        }
+        
+        // 页面加载完成后初始化
+        window.onload = function() {
+            initTagSelection();
+            loadPopularTags();
+            
+            // 绑定保存按钮点击事件
+            document.getElementById('savePreferences').addEventListener('click', saveUserPreferences);
+        };
+    </script>
+</body>
+</html>

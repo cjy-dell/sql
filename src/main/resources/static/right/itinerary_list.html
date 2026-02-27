@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 行程列表</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .itinerary-list {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .itinerary-item {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: box-shadow 0.3s;
+        }
+        
+        .itinerary-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .itinerary-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .itinerary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .itinerary-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .itinerary-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status-draft {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-published {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .itinerary-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .info-value {
+            color: #333;
+        }
+        
+        .itinerary-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+        
+        .filter-section {
+            margin-bottom: 20px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>我的行程</h1>
+        
+        <!-- 筛选按钮 -->
+        <div class="filter-section">
+            <div class="filter-buttons">
+                <button class="btn btn-primary" onclick="loadItineraryList('all')">全部行程</button>
+                <button class="btn btn-secondary" onclick="loadItineraryList('draft')">草稿</button>
+                <button class="btn btn-secondary" onclick="loadItineraryList('published')">已发布</button>
+                <button class="btn btn-success" onclick="window.location.href='/right/itinerary_plan.html'">创建新行程</button>
+            </div>
+        </div>
+        
+        <!-- 行程列表 -->
+        <div class="itinerary-list">
+            <div id="itineraryList">
+                <!-- 行程列表将通过JavaScript动态生成 -->
+                <div class="empty-state">
+                    <i class="fa fa-calendar"></i>
+                    <h3>暂无行程</h3>
+                    <p>点击"创建新行程"开始规划您的旅程</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
+    <script>
+        // 加载行程列表
+        function loadItineraryList(status) {
+            const listContainer = document.getElementById('itineraryList');
+            listContainer.innerHTML = '<div style="text-align: center; padding: 40px;"><p>加载中...</p></div>';
+            
+            // 从数据库获取行程列表
+            let url = '/api/itinerary/user/1';
+            if (status !== 'all') {
+                url = `/api/itinerary/user/1/status/${status}`;
+            }
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('行程列表完整响应:', data);
+                    if (data.success) {
+                        let itineraries = data.data;
+                        console.log('从数据库获取的行程列表:', itineraries);
+                        
+                        console.log('最终的行程列表:', itineraries);
+                        displayItineraryList(itineraries);
+                    } else {
+                        console.error('加载行程列表失败:', data.message);
+                        listContainer.innerHTML = '<div class="empty-state"><h3>加载失败</h3><p>无法加载行程列表</p></div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载行程列表失败:', error);
+                    listContainer.innerHTML = '<div class="empty-state"><h3>网络错误</h3><p>请检查网络连接后重试</p></div>';
+                });
+        }
+        
+        // 显示行程列表
+        function displayItineraryList(itineraries) {
+            const listContainer = document.getElementById('itineraryList');
+            
+            if (itineraries.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa fa-calendar"></i>
+                        <h3>暂无行程</h3>
+                        <p>点击"创建新行程"开始规划您的旅程</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            itineraries.forEach(itinerary => {
+                html += `
+                    <div class="itinerary-item">
+                        <div class="itinerary-header">
+                            <h3 class="itinerary-title">${itinerary.title}</h3>
+                            <span class="itinerary-status ${itinerary.status === 'published' ? 'status-published' : 'status-draft'}">
+                                ${itinerary.status === 'published' ? '已发布' : '草稿'}
+                            </span>
+                        </div>
+                        <div class="itinerary-info">
+                            <div class="info-item">
+                                <span class="info-label">目的地:</span>
+                                <span class="info-value">${itinerary.destination}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">时间:</span>
+                                <span class="info-value">${formatDate(itinerary.startDate)} 至 ${formatDate(itinerary.endDate)}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">人数:</span>
+                                <span class="info-value">${itinerary.people}人</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">预算:</span>
+                                <span class="info-value">${itinerary.budget || '未设置'}</span>
+                            </div>
+                        </div>
+                        <div class="itinerary-description" style="margin-bottom: 15px;">
+                            <p>${itinerary.description || '暂无描述'}</p>
+                        </div>
+                        <div class="itinerary-tags" style="margin-bottom: 15px;">
+                            ${itinerary.tags ? 
+                                `<p><strong>标签:</strong> ${itinerary.tags.split(',').map(tag => `<span style="display: inline-block; padding: 2px 8px; background-color: #f0f0f0; border-radius: 4px; margin-right: 8px; font-size: 12px;">${tag}</span>`).join('')}</p>` : 
+                                ''
+                            }
+                        </div>
+                        <div class="itinerary-actions">
+                            <button class="btn btn-primary" onclick="viewItinerary(${itinerary.id})">查看详情</button>
+                            <button class="btn btn-secondary" onclick="editItinerary(${itinerary.id})">编辑</button>
+                            <button class="btn btn-danger" onclick="deleteItinerary(${itinerary.id})">删除</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            listContainer.innerHTML = html;
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN');
+        }
+        
+        // 查看行程
+        function viewItinerary(id) {
+            window.location.href = `/right/itinerary_detail.html?id=${id}`;
+        }
+        
+        // 编辑行程
+        function editItinerary(id) {
+            window.location.href = `/right/itinerary_plan.html?id=${id}`;
+        }
+        
+        // 删除行程
+        function deleteItinerary(id) {
+            if (confirm('确定要删除这个行程吗？')) {
+                // 首先从数据库中删除行程，添加userId参数
+                fetch(`/api/itinerary/${id}?userId=1`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('删除行程API响应:', data);
+                    if (data.success) {
+                        // 行程删除成功后，刷新列表
+                        alert('行程删除成功');
+                        loadItineraryList('all');
+                    } else {
+                        console.error('删除行程失败:', data.message);
+                        alert('删除行程失败: ' + (data.message || '数据库错误'));
+                    }
+                })
+                .catch(error => {
+                    console.error('删除行程失败:', error);
+                    alert('删除行程失败: 网络错误');
+                });
+            }
+        }
+        
+        // 页面加载时自动加载行程列表
+        window.addEventListener('load', function() {
+            loadItineraryList('all');
+        });
+    </script>
+</body>
+</html>

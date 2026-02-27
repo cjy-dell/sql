@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .search-header {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .search-header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .search-term {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        .result-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .result-section h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b6b;
+        }
+        .result-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .result-item:hover {
+            background-color: #f5f5f5;
+            transform: translateY(-2px);
+        }
+        .result-item h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .result-item p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .result-item .meta {
+            font-size: 12px;
+            color: #999;
+        }
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .no-results i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="search-header">
+            <h1>搜索结果</h1>
+            <p>您搜索的关键词：<span class="search-term" id="searchKeyword"></span></p>
+        </div>
+        
+        <!-- 攻略结果 -->
+        <div class="result-section">
+            <h2>攻略</h2>
+            <div id="strategyResults">
+                <div class="no-results">
+                    <i class="fa fa-search"></i>
+                    <p>暂无相关攻略</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 景点结果 -->
+        <div class="result-section">
+            <h2>景点</h2>
+            <div id="attractionResults">
+                <div class="no-results">
+                    <i class="fa fa-search"></i>
+                    <p>暂无相关景点</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 行程结果 -->
+        <div class="result-section">
+            <h2>行程</h2>
+            <div id="itineraryResults">
+                <div class="no-results">
+                    <i class="fa fa-search"></i>
+                    <p>暂无相关行程</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        // 获取URL参数中的关键字
+        function getURLParameter(name) {
+            return decodeURIComponent((new RegExp('[?|&]' + name + '=' + '([^&;]+?)(&|#|;|$)').exec(location.search) || [null, ''])[1].replace(/\+/g, '%20')) || null;
+        }
+        
+        // 页面加载时执行搜索
+        $(document).ready(function() {
+            const keyword = getURLParameter('keyword');
+            if (keyword) {
+                $('#searchKeyword').text(keyword);
+                searchResults(keyword);
+            }
+        });
+        
+        // 搜索结果函数
+        function searchResults(keyword) {
+            // 从后端API获取数据
+            // 同时请求攻略、景点和行程数据
+            Promise.all([
+                // 获取攻略数据
+                $.ajax({
+                    url: 'http://localhost:8080/api/strategies',
+                    type: 'GET',
+                    data: { search: keyword, page: 1, pageSize: 100 },
+                    dataType: 'json'
+                }),
+                // 获取景点数据
+                $.ajax({
+                    url: 'http://localhost:8080/api/attractions',
+                    type: 'GET',
+                    data: { search: keyword, page: 1, pageSize: 100 },
+                    dataType: 'json'
+                }),
+                // 获取行程数据
+                $.ajax({
+                    url: 'http://localhost:8080/api/itinerary/search',
+                    type: 'GET',
+                    data: { keyword: keyword, page: 1, pageSize: 100 },
+                    dataType: 'json'
+                })
+            ]).then(function(results) {
+                // 处理攻略数据
+                const strategies = results[0]?.strategies || [];
+                // 处理景点数据
+                const attractions = results[1]?.attractions || [];
+                // 处理行程数据
+                const itineraries = results[2]?.data || [];
+                
+                // 渲染攻略结果
+                renderResults('strategyResults', strategies, 'strategy');
+                
+                // 渲染景点结果
+                renderResults('attractionResults', attractions, 'attraction');
+                
+                // 渲染行程结果
+                renderResults('itineraryResults', itineraries, 'itinerary');
+            }).catch(function(error) {
+                console.error('搜索请求失败:', error);
+                // 渲染空结果
+                renderResults('strategyResults', [], 'strategy');
+                renderResults('attractionResults', [], 'attraction');
+                renderResults('itineraryResults', [], 'itinerary');
+            });
+        }
+        
+        // 渲染结果函数
+        function renderResults(containerId, data, type) {
+            const container = $('#' + containerId);
+            
+            if (data.length === 0) {
+                container.html(`
+                    <div class="no-results">
+                        <i class="fa fa-search"></i>
+                        <p>暂无相关${type === 'strategy' ? '攻略' : type === 'attraction' ? '景点' : '行程'}</p>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '';
+            
+            data.forEach(item => {
+                if (type === 'strategy') {
+                    html += `
+                        <div class="result-item">
+                            <h3><a href="strategy_detail.html?id=${item.id}">${item.theme}</a></h3>
+                            <p>${item.experience}</p>
+                            <div class="meta">目的地：${item.destination} | 浏览量：${item.views} | 点赞数：${item.likes}</div>
+                        </div>
+                    `;
+                } else if (type === 'attraction') {
+                    // 限制描述长度，只显示前两行
+                    const description = item.description || '';
+                    const truncatedDescription = description.length > 100 ? description.substring(0, 100) + '...' : description;
+                    html += `
+                        <div class="result-item">
+                            <h3><a href="spot_detail.html?id=${item.id}">${item.name}</a></h3>
+                            <p style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;">${truncatedDescription}</p>
+                            <div class="meta">地址：${item.address} | 评分：${item.rating} | 评论数：${item.reviewCount}</div>
+                        </div>
+                    `;
+                } else if (type === 'itinerary') {
+                    html += `
+                        <div class="result-item">
+                            <h3><a href="itinerary_detail.html?id=${item.id}">${item.title}</a></h3>
+                            <p>目的地：${item.destination} | 时间：${item.startDate} 至 ${item.endDate} | 人数：${item.people}人 | 预算：${item.budget}元</p>
+                            <div class="meta">创建者：${item.username} | 状态：${item.status}</div>
+                        </div>
+                    `;
+                }
+            });
+            
+            container.html(html);
+        }
+    </script>
+</body>
+</html>

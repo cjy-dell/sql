@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.sql.mapper.ItineraryMapper">
+    <!-- 行程相关SQL -->
+    <insert id="insertItinerary" parameterType="org.example.sql.pojo.Itinerary" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO itinerary (user_id, title, destination, start_date, end_date, people, budget, description, status, create_time, update_time)
+        VALUES (#{userId}, #{title}, #{destination}, #{startDate}, #{endDate}, #{people}, #{budget}, #{description}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="updateItinerary" parameterType="org.example.sql.pojo.Itinerary">
+        UPDATE itinerary
+        SET title = #{title},
+            destination = #{destination},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            people = #{people},
+            budget = #{budget},
+            description = #{description},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteItinerary" parameterType="java.lang.Integer">
+        DELETE FROM itinerary WHERE id = #{id}
+    </delete>
+
+    <select id="selectItineraryById" parameterType="java.lang.Integer" resultType="org.example.sql.pojo.Itinerary">
+        SELECT id, user_id, title, destination, start_date as startDate, end_date as endDate, people, budget, description, status, view_count as viewCount, create_time as createTime, update_time as updateTime
+        FROM itinerary
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectItinerariesByUserId" parameterType="java.lang.Integer" resultType="org.example.sql.pojo.Itinerary">
+        SELECT id, user_id as userId, title, destination, start_date as startDate, end_date as endDate, people, budget, description, status, view_count as viewCount, create_time as createTime, update_time as updateTime
+        FROM itinerary
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectItinerariesByUserIdAndStatus" resultType="org.example.sql.pojo.Itinerary">
+        SELECT id, user_id as userId, title, destination, start_date as startDate, end_date as endDate, people, budget, description, status, view_count as viewCount, create_time as createTime, update_time as updateTime
+        FROM itinerary
+        WHERE user_id = #{userId} AND status = #{status}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectPublishedItineraries" resultType="org.example.sql.pojo.Itinerary">
+        SELECT id, user_id as userId, title, destination, start_date as startDate, end_date as endDate, people, budget, description, status, view_count as viewCount, create_time as createTime, update_time as updateTime
+        FROM itinerary
+        WHERE status = 'published'
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="incrementViewCount" parameterType="java.lang.Integer">
+        UPDATE itinerary SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+    
+    <select id="searchItineraries" resultType="org.example.sql.pojo.Itinerary">
+        SELECT id, user_id as userId, title, destination, start_date as startDate, end_date as endDate, people, budget, description, status, view_count as viewCount, create_time as createTime, update_time as updateTime
+        FROM itinerary
+        WHERE status = 'published' AND (title LIKE CONCAT('%', #{keyword}, '%') OR destination LIKE CONCAT('%', #{keyword}, '%') OR description LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY create_time DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <!-- 行程地点相关SQL -->
+    <insert id="insertItineraryLocation" parameterType="org.example.sql.pojo.ItineraryLocation" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO itinerary_location (itinerary_id, day, sequence, time, title, description, create_time, update_time)
+        VALUES (#{itineraryId}, #{day}, #{sequence}, #{time}, #{title}, #{description}, NOW(), NOW())
+    </insert>
+
+    <update id="updateItineraryLocation" parameterType="org.example.sql.pojo.ItineraryLocation">
+        UPDATE itinerary_location
+        SET time = #{time},
+            title = #{title},
+            description = #{description},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteItineraryLocation" parameterType="java.lang.Integer">
+        DELETE FROM itinerary_location WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteLocationsByItineraryId" parameterType="java.lang.Integer">
+        DELETE FROM itinerary_location WHERE itinerary_id = #{itineraryId}
+    </delete>
+
+    <select id="selectLocationsByItineraryId" parameterType="java.lang.Integer" resultType="org.example.sql.pojo.ItineraryLocation">
+        SELECT id, itinerary_id as itineraryId, day, sequence, time, title, description, create_time as createTime, update_time as updateTime
+        FROM itinerary_location
+        WHERE itinerary_id = #{itineraryId}
+        ORDER BY day, sequence
+    </select>
+
+    <select id="selectLocationsByItineraryIdAndDay" resultType="org.example.sql.pojo.ItineraryLocation">
+        SELECT id, itinerary_id as itineraryId, day, sequence, time, title, description, create_time as createTime, update_time as updateTime
+        FROM itinerary_location
+        WHERE itinerary_id = #{itineraryId} AND day = #{day}
+        ORDER BY sequence
+    </select>
+</mapper>

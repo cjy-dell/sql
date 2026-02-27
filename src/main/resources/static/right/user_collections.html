@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的收藏 - 旅游攻略推荐系统</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        /* 标签页样式 */
+        .tab-button {
+            padding: 8px 16px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: #f8f9fa;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab-button:last-child {
+            margin-right: 0;
+        }
+        .tab-button:hover {
+            background-color: #e9ecef;
+            color: #333;
+        }
+        .tab-button.active {
+            background-color: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        
+        /* 空状态样式 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        /* 加载动画 */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            margin: 0 auto;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>我的收藏</h1>
+        
+        <!-- 标签页 -->
+        <div class="section">
+            <div class="filter-area">
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <button class="tab-button active" data-tab="spots">景点收藏</button>
+                    <button class="tab-button" data-tab="strategies">攻略收藏</button>
+                    <button class="tab-button" data-tab="ai-strategies">AI攻略收藏</button>
+                    <button class="tab-button" data-tab="qa">问答收藏</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 标签页内容 -->
+        <div class="tab-content">
+            <!-- 景点收藏 -->
+            <div class="tab-panel active" id="spots">
+                <div id="spots-loading" class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px;">加载中，请稍候...</p>
+                </div>
+                <div id="spots-empty" class="empty-state" style="display: none;">
+                    <h3>您还没有收藏任何景点</h3>
+                    <p>去探索更多精彩景点，收藏您喜欢的地方吧！</p>
+                    <a href="spots.html" class="btn">浏览景点</a>
+                </div>
+                <div id="spots-content" style="display: none;">
+                    <div id="spots-list" class="card-grid">
+                        <!-- 收藏的景点卡片将通过JavaScript动态生成 -->
+                    </div>
+                    <!-- 分页控件 -->
+                    <div class="pagination" id="spots-pagination">
+                        <!-- 分页链接将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 攻略收藏 -->
+            <div class="tab-panel" id="strategies" style="display: none;">
+                <div id="strategies-loading" class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px;">加载中，请稍候...</p>
+                </div>
+                <div id="strategies-empty" class="empty-state" style="display: none;">
+                    <h3>您还没有收藏任何攻略</h3>
+                    <p>去阅读更多精彩攻略，收藏您喜欢的内容吧！</p>
+                    <a href="strategies.html" class="btn">浏览攻略</a>
+                </div>
+                <div id="strategies-content" style="display: none;">
+                    <div id="strategies-list" class="card-grid">
+                        <!-- 收藏的攻略卡片将通过JavaScript动态生成 -->
+                    </div>
+                    <!-- 分页控件 -->
+                    <div class="pagination" id="strategies-pagination">
+                        <!-- 分页链接将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI攻略收藏 -->
+            <div class="tab-panel" id="ai-strategies" style="display: none;">
+                <div id="ai-strategies-loading" class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px;">加载中，请稍候...</p>
+                </div>
+                <div id="ai-strategies-empty" class="empty-state" style="display: none;">
+                    <h3>您还没有收藏任何AI攻略</h3>
+                    <p>去生成更多AI攻略，收藏您喜欢的内容吧！</p>
+                    <a href="ai_strategy.html" class="btn">生成AI攻略</a>
+                </div>
+                <div id="ai-strategies-content" style="display: none;">
+                    <div id="ai-strategies-list" class="card-grid">
+                        <!-- 收藏的AI攻略卡片将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 问答收藏 -->
+            <div class="tab-panel" id="qa" style="display: none;">
+                <div id="qa-loading" class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px;">加载中，请稍候...</p>
+                </div>
+                <div id="qa-empty" class="empty-state" style="display: none;">
+                    <h3>您还没有收藏任何问答</h3>
+                    <p>去提问更多旅游问题，收藏您喜欢的回答吧！</p>
+                    <a href="travel_qa.html" class="btn">去提问</a>
+                </div>
+                <div id="qa-content" style="display: none;">
+                    <div id="qa-list" class="card-grid">
+                        <!-- 收藏的问答卡片将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取当前登录用户
+        function getCurrentUser() {
+            return localStorage.getItem('username');
+        }
+        
+        // 全局变量，存储当前分页信息
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentStrategyPage = 1;
+        let totalStrategyPages = 1;
+        
+        // 加载用户收藏的景点
+        function loadUserCollections(page = 1) {
+            const username = getCurrentUser();
+            if (!username) {
+                window.parent.location.href = '../login.html';
+                return;
+            }
+            
+            console.log('开始加载收藏列表，用户名:', username);
+            
+            // 显示加载状态
+            document.getElementById('spots-loading').style.display = 'block';
+            document.getElementById('spots-empty').style.display = 'none';
+            document.getElementById('spots-content').style.display = 'none';
+            
+            // 获取收藏列表
+            fetch(`../api/attractions/collections?username=${encodeURIComponent(username)}&page=${page}&pageSize=20`)
+            .then(response => {
+                console.log('API响应状态:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('API响应数据:', data);
+                
+                // 隐藏加载状态
+                document.getElementById('spots-loading').style.display = 'none';
+                
+                if (data.status === 'success') {
+                    const attractions = data.attractions;
+                    console.log('收藏的景点数量:', attractions ? attractions.length : 0);
+                    
+                    if (attractions && attractions.length > 0) {
+                        // 更新分页信息
+                        currentPage = page;
+                        totalPages = data.totalPages || 1;
+                        console.log('分页信息:', currentPage, '/', totalPages);
+                        
+                        // 显示收藏列表
+                        document.getElementById('spots-content').style.display = 'block';
+                        document.getElementById('spots-empty').style.display = 'none';
+                        
+                        // 生成收藏景点卡片
+                        generateCollectionCards(attractions);
+                        
+                        // 更新分页控件
+                        updatePagination();
+                    } else {
+                        // 显示空状态
+                        document.getElementById('spots-empty').style.display = 'block';
+                        document.getElementById('spots-content').style.display = 'none';
+                    }
+                } else {
+                    // 显示错误信息
+                    document.getElementById('spots-empty').style.display = 'block';
+                    document.getElementById('spots-content').style.display = 'none';
+                    document.querySelector('#spots-empty h3').textContent = '加载失败';
+                    document.querySelector('#spots-empty p').textContent = data.message || '获取收藏列表失败，请稍后重试';
+                }
+            })
+            .catch(error => {
+                console.error('加载收藏列表失败:', error);
+                // 显示错误信息
+                document.getElementById('spots-loading').style.display = 'none';
+                document.getElementById('spots-empty').style.display = 'block';
+                document.getElementById('spots-content').style.display = 'none';
+                document.querySelector('#spots-empty h3').textContent = '加载失败';
+                document.querySelector('#spots-empty p').textContent = '网络错误，请稍后重试';
+            });
+        }
+        
+        // 生成收藏景点卡片
+        function generateCollectionCards(attractions) {
+            console.log('开始生成收藏景点卡片，景点数量:', attractions.length);
+            
+            const spotsList = document.getElementById('spots-list');
+            spotsList.innerHTML = '';
+            
+            attractions.forEach((attraction, index) => {
+                console.log('处理景点', index + 1, ':', attraction);
+                
+                // 创建卡片容器
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => window.location.href = `spot_detail.html?id=${attraction.id}`;
+                
+                // 景点图片
+                let imageUrl = attraction.imageUrl;
+                if (!imageUrl) {
+                    imageUrl = 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22300%22%20height%3D%22200%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_15e88001ae1%20text%20%7B%20fill%3A%20%23999%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A15pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_15e88001ae1%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23f5f5f5%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%22115%22%20y%3D%22100%22%3E暂无图片%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E';
+                }
+                
+                // 景点描述
+                let description = attraction.description || '暂无描述';
+                if (description.length > 100) {
+                    description = description.substring(0, 100) + '...';
+                }
+                
+                // 景点地址
+                let address = attraction.address || '暂无地址';
+                if (address.length > 20) {
+                    address = address.substring(0, 20) + '...';
+                }
+                
+                // 构建卡片HTML
+                card.innerHTML = `
+                    <img src="${imageUrl}" alt="${attraction.name}">
+                    <div class="card-body">
+                        <h3 class="card-title">${attraction.name}</h3>
+                        <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 10px;">
+                            <span class="rating">${attraction.rating || '暂无评分'}${attraction.rating ? ' ★' : ''}</span>
+                            <span style="color: #999; font-size: 14px;">(${attraction.reviewCount || 0}条评价)</span>
+                        </div>
+                        <p class="card-text">${description}</p>
+                        <div class="card-meta">
+                            <span>${address}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加到列表
+                spotsList.appendChild(card);
+            });
+            
+            // 添加卡片悬停效果
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.cursor = 'pointer';
+                });
+            });
+            
+            console.log('卡片生成完成');
+        }
+        
+        // 更新分页控件
+        function updatePagination() {
+            const pagination = document.getElementById('spots-pagination');
+            if (!pagination) return;
+            
+            // 清空分页控件
+            pagination.innerHTML = '';
+            
+            // 首页按钮
+            const firstBtn = document.createElement('a');
+            firstBtn.href = '#';
+            firstBtn.textContent = '首页';
+            firstBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentPage > 1) {
+                    console.log('点击首页，目标页:', 1);
+                    loadUserCollections(1);
+                }
+            };
+            if (currentPage === 1) {
+                firstBtn.style.opacity = '0.5';
+                firstBtn.onclick = null;
+            }
+            pagination.appendChild(firstBtn);
+            
+            // 上一页按钮
+            const prevBtn = document.createElement('a');
+            prevBtn.href = '#';
+            prevBtn.textContent = '上一页';
+            prevBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentPage > 1) {
+                    console.log('点击上一页，当前页:', currentPage, '目标页:', currentPage - 1);
+                    loadUserCollections(currentPage - 1);
+                }
+            };
+            if (currentPage === 1) {
+                prevBtn.style.opacity = '0.5';
+                prevBtn.onclick = null;
+            }
+            pagination.appendChild(prevBtn);
+            
+            // 页码按钮
+            const maxPageButtons = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPageButtons / 2));
+            let endPage = Math.min(totalPages, startPage + maxPageButtons - 1);
+            startPage = Math.max(1, endPage - maxPageButtons + 1);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('a');
+                pageBtn.href = '#';
+                pageBtn.textContent = i;
+                if (i === currentPage) {
+                    pageBtn.className = 'active';
+                    // 将选中页面的按钮颜色改为与确定按钮相同的颜色
+                    pageBtn.style.backgroundColor = '#ff6b6b';
+                    pageBtn.style.color = 'white';
+                }
+                pageBtn.onclick = (e) => {
+                    e.preventDefault();
+                    console.log('点击页码:', i);
+                    loadUserCollections(i);
+                };
+                pagination.appendChild(pageBtn);
+            }
+            
+            // 下一页按钮
+            const nextBtn = document.createElement('a');
+            nextBtn.href = '#';
+            nextBtn.textContent = '下一页';
+            nextBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentPage < totalPages) {
+                    console.log('点击下一页，当前页:', currentPage, '目标页:', currentPage + 1);
+                    loadUserCollections(currentPage + 1);
+                }
+            };
+            if (currentPage === totalPages) {
+                nextBtn.style.opacity = '0.5';
+                nextBtn.onclick = null;
+            }
+            pagination.appendChild(nextBtn);
+            
+            // 末页按钮
+            const lastBtn = document.createElement('a');
+            lastBtn.href = '#';
+            lastBtn.textContent = '末页';
+            lastBtn.onclick = (e) => {
+                e.preventDefault();
+                console.log('点击末页，目标页:', totalPages);
+                loadUserCollections(totalPages);
+            };
+            pagination.appendChild(lastBtn);
+            
+            // 页码输入
+            const pageInput = document.createElement('span');
+            pageInput.style.marginLeft = '10px';
+            pageInput.style.fontSize = '14px';
+            pageInput.innerHTML = `共 ${totalPages} 页，到第 <input type="text" style="width: 40px; padding: 5px; text-align: center;" value="${currentPage}" id="pageInput"> 页`;
+            pagination.appendChild(pageInput);
+            
+            // 确定按钮
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = 'btn';
+            confirmBtn.style.marginLeft = '10px';
+            confirmBtn.style.padding = '5px 15px';
+            confirmBtn.textContent = '确定';
+            confirmBtn.onclick = () => {
+                const page = parseInt(document.getElementById('pageInput').value);
+                if (page && page >= 1 && page <= totalPages) {
+                    console.log('点击确定按钮，目标页:', page);
+                    loadUserCollections(page);
+                }
+            };
+            pagination.appendChild(confirmBtn);
+        }
+        
+        // 绑定标签页事件
+        function bindTabEvents() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    console.log('点击标签页:', tabId);
+                    
+                    // 移除所有激活状态
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(panel => {
+                        panel.classList.remove('active');
+                        panel.style.display = 'none';
+                    });
+                    
+                    // 添加当前激活状态
+                    this.classList.add('active');
+                    const currentPanel = document.getElementById(tabId);
+                    currentPanel.classList.add('active');
+                    currentPanel.style.display = 'block';
+                    
+                    // 如果点击的是景点收藏标签，加载收藏列表
+                    if (tabId === 'spots') {
+                        loadUserCollections();
+                    }
+                });
+            });
+        }
+        
+        // 加载用户收藏的攻略
+        function loadUserStrategyCollections(page = 1) {
+            const username = getCurrentUser();
+            if (!username) {
+                window.parent.location.href = '../login.html';
+                return;
+            }
+            
+            console.log('开始加载攻略收藏列表，用户名:', username);
+            
+            // 显示加载状态
+            document.getElementById('strategies-loading').style.display = 'block';
+            document.getElementById('strategies-empty').style.display = 'none';
+            document.getElementById('strategies-content').style.display = 'none';
+            
+            // 获取收藏列表
+            fetch(`../api/strategies/collections?username=${encodeURIComponent(username)}&page=${page}&pageSize=20`)
+            .then(response => {
+                console.log('API响应状态:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('API响应数据:', data);
+                
+                // 隐藏加载状态
+                document.getElementById('strategies-loading').style.display = 'none';
+                
+                if (data.status === 'success') {
+                    const strategies = data.strategies;
+                    console.log('收藏的攻略数量:', strategies ? strategies.length : 0);
+                    
+                    if (strategies && strategies.length > 0) {
+                        // 更新分页信息
+                        currentStrategyPage = page;
+                        totalStrategyPages = data.totalPages || 1;
+                        console.log('分页信息:', currentStrategyPage, '/', totalStrategyPages);
+                        
+                        // 显示收藏列表
+                        document.getElementById('strategies-content').style.display = 'block';
+                        document.getElementById('strategies-empty').style.display = 'none';
+                        
+                        // 生成收藏攻略卡片
+                        generateStrategyCollectionCards(strategies);
+                        
+                        // 更新分页控件
+                        updateStrategyPagination();
+                    } else {
+                        // 显示空状态
+                        document.getElementById('strategies-empty').style.display = 'block';
+                        document.getElementById('strategies-content').style.display = 'none';
+                    }
+                } else {
+                    // 显示错误信息
+                    document.getElementById('strategies-empty').style.display = 'block';
+                    document.getElementById('strategies-content').style.display = 'none';
+                    document.querySelector('#strategies-empty h3').textContent = '加载失败';
+                    document.querySelector('#strategies-empty p').textContent = data.message || '获取收藏列表失败，请稍后重试';
+                }
+            })
+            .catch(error => {
+                console.error('加载攻略收藏列表失败:', error);
+                // 显示错误信息
+                document.getElementById('strategies-loading').style.display = 'none';
+                document.getElementById('strategies-empty').style.display = 'block';
+                document.getElementById('strategies-content').style.display = 'none';
+                document.querySelector('#strategies-empty h3').textContent = '加载失败';
+                document.querySelector('#strategies-empty p').textContent = '网络错误，请稍后重试';
+            });
+        }
+        
+        // 加载用户收藏的AI攻略
+        function loadUserAIStrategyCollections() {
+            const username = getCurrentUser();
+            if (!username) {
+                window.parent.location.href = '../login.html';
+                return;
+            }
+            
+            console.log('开始加载AI攻略收藏列表');
+            
+            // 显示加载状态
+            document.getElementById('ai-strategies-loading').style.display = 'block';
+            document.getElementById('ai-strategies-empty').style.display = 'none';
+            document.getElementById('ai-strategies-content').style.display = 'none';
+            
+            // 从本地存储获取AI生成的攻略收藏
+            const aiStrategies = JSON.parse(localStorage.getItem('strategyFavorites') || '[]');
+            console.log('AI生成攻略收藏数量:', aiStrategies.length);
+            
+            // 隐藏加载状态
+            document.getElementById('ai-strategies-loading').style.display = 'none';
+            
+            if (aiStrategies.length > 0) {
+                // 显示收藏列表
+                document.getElementById('ai-strategies-content').style.display = 'block';
+                document.getElementById('ai-strategies-empty').style.display = 'none';
+                
+                // 生成收藏AI攻略卡片
+                generateAIStrategyCollectionCards(aiStrategies);
+            } else {
+                // 显示空状态
+                document.getElementById('ai-strategies-empty').style.display = 'block';
+                document.getElementById('ai-strategies-content').style.display = 'none';
+            }
+        }
+        
+        // 生成收藏攻略卡片
+        function generateStrategyCollectionCards(strategies) {
+            console.log('开始生成收藏攻略卡片，攻略数量:', strategies.length);
+            
+            const strategiesList = document.getElementById('strategies-list');
+            strategiesList.innerHTML = '';
+            
+            strategies.forEach((strategy, index) => {
+                console.log('处理攻略', index + 1, ':', strategy);
+                
+                // 创建卡片容器
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => window.location.href = `strategy_detail.html?id=${strategy.id}`;
+                
+                // 攻略描述
+                let experience = strategy.experience || '暂无描述';
+                if (experience.length > 100) {
+                    experience = experience.substring(0, 100) + '...';
+                }
+                
+                // 构建卡片HTML
+                card.innerHTML = `
+                    <div class="card-body">
+                        <h3 class="card-title">${strategy.theme}</h3>
+                        <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 10px;">
+                            <span style="color: #666; font-size: 14px;">${strategy.destination}</span>
+                        </div>
+                        <p class="card-text">${experience}</p>
+                        <div class="card-meta">
+                            <span>浏览量：${strategy.views || 0}</span>
+                            <span style="margin-left: 20px;">评论：${strategy.comment_count || 0}</span>
+                            <span style="margin-left: 20px;">点赞：${strategy.likes || 0}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加到列表
+                strategiesList.appendChild(card);
+            });
+            
+            // 添加卡片悬停效果
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.cursor = 'pointer';
+                });
+            });
+            
+            console.log('攻略卡片生成完成');
+        }
+        
+        // 生成收藏AI攻略卡片
+        function generateAIStrategyCollectionCards(strategies) {
+            console.log('开始生成收藏AI攻略卡片，攻略数量:', strategies.length);
+            
+            const strategiesList = document.getElementById('ai-strategies-list');
+            strategiesList.innerHTML = '';
+            
+            strategies.forEach((strategy, index) => {
+                console.log('处理AI攻略', index + 1, ':', strategy);
+                
+                // 创建卡片容器
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                // 添加点击事件，跳转到AI攻略页面并显示详情
+                card.onclick = function() {
+                    // 使用localStorage存储攻略信息
+                    localStorage.setItem('tempStrategy', JSON.stringify(strategy));
+                    // 跳转到AI攻略页面
+                    window.location.href = 'ai_strategy.html';
+                };
+                
+                // 构建卡片HTML
+                let contentPreview = strategy.content || '暂无内容';
+                if (contentPreview.length > 100) {
+                    contentPreview = contentPreview.substring(0, 100) + '...';
+                }
+                
+                card.innerHTML = `
+                    <div class="card-body">
+                        <h3 class="card-title">AI生成攻略</h3>
+                        <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 10px;">
+                            <span style="color: #666; font-size: 14px;">${strategy.input.substring(0, 30)}${strategy.input.length > 30 ? '...' : ''}</span>
+                        </div>
+                        <p class="card-text">${contentPreview}</p>
+                        <div class="card-meta">
+                            <span>生成时间：${new Date(strategy.timestamp).toLocaleString()}</span>
+                            <span style="margin-left: 20px;">AI生成</span>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加到列表
+                strategiesList.appendChild(card);
+            });
+            
+            // 添加卡片悬停效果
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.cursor = 'pointer';
+                });
+            });
+            
+            console.log('AI攻略卡片生成完成');
+        }
+        
+        // 更新攻略分页控件
+        function updateStrategyPagination() {
+            const pagination = document.getElementById('strategies-pagination');
+            if (!pagination) return;
+            
+            // 清空分页控件
+            pagination.innerHTML = '';
+            
+            // 首页按钮
+            const firstBtn = document.createElement('a');
+            firstBtn.href = '#';
+            firstBtn.textContent = '首页';
+            firstBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentStrategyPage > 1) {
+                    console.log('点击首页，目标页:', 1);
+                    loadUserStrategyCollections(1);
+                }
+            };
+            if (currentStrategyPage === 1) {
+                firstBtn.style.opacity = '0.5';
+                firstBtn.onclick = null;
+            }
+            pagination.appendChild(firstBtn);
+            
+            // 上一页按钮
+            const prevBtn = document.createElement('a');
+            prevBtn.href = '#';
+            prevBtn.textContent = '上一页';
+            prevBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentStrategyPage > 1) {
+                    console.log('点击上一页，当前页:', currentStrategyPage, '目标页:', currentStrategyPage - 1);
+                    loadUserStrategyCollections(currentStrategyPage - 1);
+                }
+            };
+            if (currentStrategyPage === 1) {
+                prevBtn.style.opacity = '0.5';
+                prevBtn.onclick = null;
+            }
+            pagination.appendChild(prevBtn);
+            
+            // 页码按钮
+            const maxPageButtons = 5;
+            let startPage = Math.max(1, currentStrategyPage - Math.floor(maxPageButtons / 2));
+            let endPage = Math.min(totalStrategyPages, startPage + maxPageButtons - 1);
+            startPage = Math.max(1, endPage - maxPageButtons + 1);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('a');
+                pageBtn.href = '#';
+                pageBtn.textContent = i;
+                if (i === currentStrategyPage) {
+                    pageBtn.className = 'active';
+                    // 将选中页面的按钮颜色改为与确定按钮相同的颜色
+                    pageBtn.style.backgroundColor = '#ff6b6b';
+                    pageBtn.style.color = 'white';
+                }
+                pageBtn.onclick = (e) => {
+                    e.preventDefault();
+                    console.log('点击页码:', i);
+                    loadUserStrategyCollections(i);
+                };
+                pagination.appendChild(pageBtn);
+            }
+            
+            // 下一页按钮
+            const nextBtn = document.createElement('a');
+            nextBtn.href = '#';
+            nextBtn.textContent = '下一页';
+            nextBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentStrategyPage < totalStrategyPages) {
+                    console.log('点击下一页，当前页:', currentStrategyPage, '目标页:', currentStrategyPage + 1);
+                    loadUserStrategyCollections(currentStrategyPage + 1);
+                }
+            };
+            if (currentStrategyPage === totalStrategyPages) {
+                nextBtn.style.opacity = '0.5';
+                nextBtn.onclick = null;
+            }
+            pagination.appendChild(nextBtn);
+            
+            // 末页按钮
+            const lastBtn = document.createElement('a');
+            lastBtn.href = '#';
+            lastBtn.textContent = '末页';
+            lastBtn.onclick = (e) => {
+                e.preventDefault();
+                console.log('点击末页，目标页:', totalStrategyPages);
+                loadUserStrategyCollections(totalStrategyPages);
+            };
+            pagination.appendChild(lastBtn);
+            
+            // 页码输入
+            const pageInput = document.createElement('span');
+            pageInput.style.marginLeft = '10px';
+            pageInput.style.fontSize = '14px';
+            pageInput.innerHTML = `共 ${totalStrategyPages} 页，到第 <input type="text" style="width: 40px; padding: 5px; text-align: center;" value="${currentStrategyPage}" id="strategyPageInput"> 页`;
+            pagination.appendChild(pageInput);
+            
+            // 确定按钮
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = 'btn';
+            confirmBtn.style.marginLeft = '10px';
+            confirmBtn.style.padding = '5px 15px';
+            confirmBtn.textContent = '确定';
+            confirmBtn.onclick = () => {
+                const page = parseInt(document.getElementById('strategyPageInput').value);
+                if (page && page >= 1 && page <= totalStrategyPages) {
+                    console.log('点击确定按钮，目标页:', page);
+                    loadUserStrategyCollections(page);
+                }
+            };
+            pagination.appendChild(confirmBtn);
+        }
+        
+        // 加载用户收藏的问答
+        function loadUserQACollections() {
+            // 显示加载状态
+            document.getElementById('qa-loading').style.display = 'block';
+            document.getElementById('qa-empty').style.display = 'none';
+            document.getElementById('qa-content').style.display = 'none';
+            
+            // 从localStorage获取收藏的问答
+            const history = JSON.parse(localStorage.getItem('travelQnAHistory') || '[]');
+            const favoriteQA = history.filter(item => item.isFavorite);
+            
+            // 隐藏加载状态
+            document.getElementById('qa-loading').style.display = 'none';
+            
+            if (favoriteQA.length > 0) {
+                // 显示收藏列表
+                document.getElementById('qa-content').style.display = 'block';
+                document.getElementById('qa-empty').style.display = 'none';
+                
+                // 生成收藏问答卡片
+                generateQACollectionCards(favoriteQA);
+            } else {
+                // 显示空状态
+                document.getElementById('qa-empty').style.display = 'block';
+                document.getElementById('qa-content').style.display = 'none';
+            }
+        }
+        
+        // 生成收藏问答卡片
+        function generateQACollectionCards(qaList) {
+            console.log('开始生成收藏问答卡片，问答数量:', qaList.length);
+            
+            const qaListElement = document.getElementById('qa-list');
+            qaListElement.innerHTML = '';
+            
+            qaList.forEach((item, index) => {
+                console.log('处理问答', index + 1, ':', item);
+                
+                // 创建卡片容器
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = function() {
+                    // 跳转到旅游问答页面，并传递问题和回答
+                    const url = `travel_qa.html?question=${encodeURIComponent(item.question)}&answer=${encodeURIComponent(item.answer)}`;
+                    window.location.href = url;
+                };
+                
+                // 构建卡片HTML
+                card.innerHTML = `
+                    <div class="card-body">
+                        <h3 class="card-title">${item.question}</h3>
+                        <p class="card-text">${item.answer.substring(0, 100)}${item.answer.length > 100 ? '...' : ''}</p>
+                        <div class="card-meta">
+                            <span>${new Date(item.timestamp).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加到列表
+                qaListElement.appendChild(card);
+            });
+            
+            console.log('问答卡片生成完成');
+        }
+        
+        // 绑定标签页事件
+        function bindTabEvents() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    console.log('点击标签页:', tabId);
+                    
+                    // 移除所有激活状态
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(panel => {
+                        panel.classList.remove('active');
+                        panel.style.display = 'none';
+                    });
+                    
+                    // 添加当前激活状态
+                    this.classList.add('active');
+                    const currentPanel = document.getElementById(tabId);
+                    currentPanel.classList.add('active');
+                    currentPanel.style.display = 'block';
+                    
+                    // 根据标签页类型加载数据
+                    if (tabId === 'spots') {
+                        loadUserCollections();
+                    } else if (tabId === 'strategies') {
+                        loadUserStrategyCollections();
+                    } else if (tabId === 'ai-strategies') {
+                        loadUserAIStrategyCollections();
+                    } else if (tabId === 'qa') {
+                        loadUserQACollections();
+                    }
+                });
+            });
+        }
+        
+        // 页面加载完成后执行
+        window.onload = function() {
+            // 获取当前登录用户
+            const username = getCurrentUser();
+            if (!username) {
+                window.parent.location.href = '../login.html';
+                return;
+            }
+            
+            console.log('页面加载完成，开始初始化');
+            
+            // 绑定标签页事件
+            bindTabEvents();
+            
+            // 初始状态：显示景点收藏标签页并加载数据
+            document.getElementById('spots').style.display = 'block';
+            
+            // 给景点收藏标签页按钮添加active类
+            const spotsButton = document.querySelector('.tab-button[data-tab="spots"]');
+            if (spotsButton) {
+                spotsButton.classList.add('active');
+            }
+            
+            loadUserCollections();
+        };
+    </script>
+</body>
+</html>

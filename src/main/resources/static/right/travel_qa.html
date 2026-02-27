@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 旅游问答</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .qa-container {
+            max-width: 800px;
+            margin: 0 auto;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .input-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b6b;
+        }
+        
+        .question-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            min-height: 120px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        
+        .send-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 15px;
+        }
+        
+        .send-btn:hover {
+            background-color: #ff5252;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b6b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .answer-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .answer-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b6b;
+        }
+        
+        .answer-content {
+            line-height: 2.0;
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+            white-space: pre-wrap;
+        }
+        
+        .answer-content strong {
+            font-weight: 700;
+        }
+        
+        .history-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .history-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b6b;
+        }
+        
+        .history-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .history-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .history-question {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .history-answer {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>旅游问答</h1>
+        <p style="color: #666; margin-bottom: 30px;">有任何旅游相关问题，随时向AI旅游顾问咨询</p>
+        
+        <div class="qa-container">
+            <!-- 输入区域 -->
+            <div class="input-section">
+                <div class="input-header">提问</div>
+                <textarea class="question-input" id="questionInput" placeholder="请输入您的旅游问题，例如：\n- 北京有哪些必去景点？\n- 去三亚住哪里比较好？\n- 上海迪士尼游玩攻略？"></textarea>
+                <button class="send-btn" onclick="sendQuestion()">
+                    <i class="fa fa-paper-plane"></i> 发送问题
+                </button>
+            </div>
+            
+            <!-- 加载状态 -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <span>正在生成回答，请稍候...</span>
+            </div>
+            
+            <!-- 回答区域 -->
+            <div class="answer-section" id="answerSection" style="display: none;">
+                <div class="answer-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>AI回答</span>
+                        <button class="btn btn-secondary" onclick="toggleFavorite()" id="favoriteBtn">
+                            <i class="fa fa-heart"></i> 收藏
+                        </button>
+                    </div>
+                </div>
+                <div class="answer-content" id="answerContent"></div>
+            </div>
+            
+            <!-- 历史记录 -->
+            <div class="history-section">
+                <div class="history-header">历史问答</div>
+                <ul class="history-list" id="historyList">
+                    <!-- 历史记录将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
+    <script>
+        // 发送问题
+        function sendQuestion() {
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) {
+                alert('请输入问题');
+                return;
+            }
+            
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('answerSection').style.display = 'none';
+            
+            // 调用API
+            fetch('/api/ai/travel-qa', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question: question })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载状态
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.answer) {
+                    // 处理Markdown格式，将**转换为加粗
+                    let processedAnswer = data.answer;
+                    // 处理加粗标记
+                    processedAnswer = processedAnswer.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    // 处理列表
+                    processedAnswer = processedAnswer.replace(/^\d+\.\s/gm, '<br><strong>$&</strong>');
+                    processedAnswer = processedAnswer.replace(/^\-\s/gm, '<br>&nbsp;&nbsp;&nbsp;&nbsp;- ');
+                    // 显示回答
+                    document.getElementById('answerContent').innerHTML = processedAnswer;
+                    document.getElementById('answerSection').style.display = 'block';
+                    
+                    // 保存到历史记录
+                    saveToHistory(question, data.answer);
+                    // 更新历史记录显示
+                    updateHistoryDisplay();
+                } else {
+                    alert('生成回答失败，请稍后重试');
+                }
+            })
+            .catch(error => {
+                console.error('API调用失败:', error);
+                document.getElementById('loading').style.display = 'none';
+                alert('生成回答失败，请稍后重试');
+            });
+        }
+        
+        // 保存到历史记录
+        function saveToHistory(question, answer) {
+            let history = JSON.parse(localStorage.getItem('travelQnAHistory') || '[]');
+            history.unshift({ question, answer, timestamp: new Date().toISOString(), isFavorite: false });
+            // 只保存最近10条记录
+            if (history.length > 10) {
+                history = history.slice(0, 10);
+            }
+            localStorage.setItem('travelQnAHistory', JSON.stringify(history));
+        }
+        
+        // 切换收藏状态
+        function toggleFavorite() {
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) return;
+            
+            let history = JSON.parse(localStorage.getItem('travelQnAHistory') || '[]');
+            const index = history.findIndex(item => item.question === question);
+            
+            if (index !== -1) {
+                history[index].isFavorite = !history[index].isFavorite;
+                localStorage.setItem('travelQnAHistory', JSON.stringify(history));
+                
+                // 更新收藏按钮状态
+                const favoriteBtn = document.getElementById('favoriteBtn');
+                if (history[index].isFavorite) {
+                    favoriteBtn.innerHTML = '<i class="fa fa-heart" style="color: red;"></i> 已收藏';
+                    alert('已添加到收藏');
+                } else {
+                    favoriteBtn.innerHTML = '<i class="fa fa-heart"></i> 收藏';
+                    alert('已取消收藏');
+                }
+                
+                // 更新历史记录显示
+                updateHistoryDisplay();
+            }
+        }
+        
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            const history = JSON.parse(localStorage.getItem('travelQnAHistory') || '[]');
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            history.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                li.onclick = function() {
+                    document.getElementById('questionInput').value = item.question;
+                    // 处理Markdown格式，将**转换为加粗
+                    let processedAnswer = item.answer;
+                    // 处理加粗标记
+                    processedAnswer = processedAnswer.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    // 处理列表
+                    processedAnswer = processedAnswer.replace(/^\d+\.\s/gm, '<br><strong>$&</strong>');
+                    processedAnswer = processedAnswer.replace(/^\-\s/gm, '<br>&nbsp;&nbsp;&nbsp;&nbsp;- ');
+                    document.getElementById('answerContent').innerHTML = processedAnswer;
+                    document.getElementById('answerSection').style.display = 'block';
+                    
+                    // 更新收藏按钮状态
+                    const favoriteBtn = document.getElementById('favoriteBtn');
+                    if (item.isFavorite) {
+                        favoriteBtn.innerHTML = '<i class="fa fa-heart" style="color: red;"></i> 已收藏';
+                    } else {
+                        favoriteBtn.innerHTML = '<i class="fa fa-heart"></i> 收藏';
+                    }
+                };
+                li.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="history-question">${item.question}</div>
+                        <span class="favorite-icon" style="color: ${item.isFavorite ? 'red' : '#ccc'}">
+                            <i class="fa fa-heart"></i>
+                        </span>
+                    </div>
+                    <div class="history-answer">${item.answer}</div>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+        
+        // 从URL获取参数
+        function getURLParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                question: params.get('question'),
+                answer: params.get('answer')
+            };
+        }
+        
+        // 页面加载时更新历史记录显示
+        window.onload = function() {
+            updateHistoryDisplay();
+            
+            // 检查URL参数，显示对应的问答
+            const params = getURLParams();
+            if (params.question && params.answer) {
+                document.getElementById('questionInput').value = params.question;
+                // 处理Markdown格式，将**转换为加粗
+                let processedAnswer = params.answer;
+                // 处理加粗标记
+                processedAnswer = processedAnswer.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                // 处理列表
+                processedAnswer = processedAnswer.replace(/^\d+\.\s/gm, '<br><strong>$&</strong>');
+                processedAnswer = processedAnswer.replace(/^\-\s/gm, '<br>&nbsp;&nbsp;&nbsp;&nbsp;- ');
+                document.getElementById('answerContent').innerHTML = processedAnswer;
+                document.getElementById('answerSection').style.display = 'block';
+                
+                // 检查收藏状态
+                let history = JSON.parse(localStorage.getItem('travelQnAHistory') || '[]');
+                const index = history.findIndex(item => item.question === params.question);
+                const favoriteBtn = document.getElementById('favoriteBtn');
+                if (index !== -1 && history[index].isFavorite) {
+                    favoriteBtn.innerHTML = '<i class="fa fa-heart" style="color: red;"></i> 已收藏';
+                } else {
+                    favoriteBtn.innerHTML = '<i class="fa fa-heart"></i> 收藏';
+                }
+            }
+        };
+    </script>
+</body>
+</html>

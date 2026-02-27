@@ -1,0 +1,67 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    font-size: 14px;
+    background-image: url(../img/login2.png);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+#login{
+    position:absolute;
+    left: 33vw;
+    top:10vh;
+    width:34vw;
+    height:68vh;
+    border: 2px solid #8dd4d5;
+    background-color: #007471;
+}
+.linput{
+    background-color: #faffbf;
+}
+#contant{
+    font-size: 40px;
+    color: white;
+    font-family: 黑体;
+    font-weight: bold;
+    position: relative;
+    top:5vh;
+    left:1.3vh;
+}
+#contant table{
+    position: relative;
+    top:-1.8vh;
+    left:1vh;
+}
+#contant td{
+    width: 15px;
+    height: 15px;
+}
+.fleft{
+    float: left;
+}
+#passname{
+    position: absolute;
+    top:20vh;
+    left:6vh;
+}
+#password{
+    position: absolute;
+    top:35vh;
+    left:6vh;
+}
+#hengxian{
+    position: absolute;
+    top:52vh;
+    width: 100%;
+}
+#loginbottom{
+    position: absolute; /* 设置为绝对定位 */
+    top: 58vh;
+    left: 0; /* 从最左边开始 */
+    width: 100%; /* 宽度占满父容器 */
+    display: flex;
+    justify-content: center; /* 水平居中 */
+    align-items: center; /* 垂直居中 */
+    gap: 10px; /* 组件之间的间距为10px，可根据实际需求调整 */
+}

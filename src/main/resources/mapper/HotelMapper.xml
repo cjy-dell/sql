@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.sql.mapper.HotelMapper">
+
+    <insert id="insertHotel" parameterType="org.example.sql.pojo.Hotel">
+        INSERT INTO hotel (name, province, rating, reviews, price, address, type, city, image, detail_url, crawl_time, longitude, latitude) 
+        VALUES (#{name}, #{province}, #{rating}, #{reviews}, #{price}, #{address}, #{type}, #{city}, #{image}, #{detailUrl}, #{crawlTime}, #{longitude}, #{latitude})
+    </insert>
+
+    <insert id="batchInsertHotels" parameterType="java.util.List">
+        INSERT INTO hotel (name, province, rating, reviews, price, address, type, city, image, detail_url, crawl_time, longitude, latitude) 
+        VALUES
+        <foreach collection="list" item="hotel" separator=",">
+            (#{hotel.name}, #{hotel.province}, #{hotel.rating}, #{hotel.reviews}, #{hotel.price}, #{hotel.address}, #{hotel.type}, #{hotel.city}, #{hotel.image}, #{hotel.detailUrl}, #{hotel.crawlTime}, #{hotel.longitude}, #{hotel.latitude})
+        </foreach>
+    </insert>
+
+    <select id="selectHotelById" parameterType="java.lang.Integer" resultType="org.example.sql.pojo.Hotel">
+        SELECT * FROM hotel WHERE id = #{id}
+    </select>
+
+    <select id="selectHotelsByCity" parameterType="java.lang.String" resultType="org.example.sql.pojo.Hotel">
+        SELECT * FROM hotel WHERE city = #{city} ORDER BY id ASC
+    </select>
+
+    <select id="selectAllHotels" resultType="org.example.sql.pojo.Hotel">
+        SELECT * FROM hotel ORDER BY id ASC
+    </select>
+
+    <select id="selectHotelsByCondition" resultType="org.example.sql.pojo.Hotel">
+        SELECT * FROM hotel
+        WHERE 1=1
+        <if test="city != null and city != ''">
+            AND city LIKE CONCAT('%', #{city}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="minRating != null">
+            AND rating &gt;= #{minRating}
+        </if>
+        <if test="minPrice != null">
+            AND price &gt;= #{minPrice}
+        </if>
+        <if test="maxPrice != null">
+            AND price &lt;= #{maxPrice}
+        </if>
+        ORDER BY id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countHotelsByCondition" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM hotel
+        WHERE 1=1
+        <if test="city != null and city != ''">
+            AND city LIKE CONCAT('%', #{city}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="minRating != null">
+            AND rating &gt;= #{minRating}
+        </if>
+        <if test="minPrice != null">
+            AND price &gt;= #{minPrice}
+        </if>
+        <if test="maxPrice != null">
+            AND price &lt;= #{maxPrice}
+        </if>
+    </select>
+
+    <update id="updateHotel" parameterType="org.example.sql.pojo.Hotel">
+        UPDATE hotel SET name = #{name}, province = #{province}, rating = #{rating}, reviews = #{reviews}, price = #{price}, address = #{address}, type = #{type}, city = #{city}, image = #{image}, detail_url = #{detailUrl}, crawl_time = #{crawlTime}, longitude = #{longitude}, latitude = #{latitude} 
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteHotel" parameterType="java.lang.Integer">
+        DELETE FROM hotel WHERE id = #{id}
+    </delete>
+
+    <select id="countHotelsByCity" parameterType="java.lang.String" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM hotel WHERE city = #{city}
+    </select>
+    
+    <delete id="deleteAllHotels">
+        DELETE FROM hotel
+    </delete>
+
+</mapper>

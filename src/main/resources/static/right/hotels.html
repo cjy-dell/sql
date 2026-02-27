@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 酒店列表</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .sort-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .sort-btn {
+            padding: 5px 15px;
+            background-color: #e9ecef;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .sort-btn.active {
+            background-color: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        
+        .hotel-price {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>酒店列表</h1>
+        
+        <!-- 筛选条件区 -->
+        <div class="filter-area">
+            <h3>筛选条件</h3>
+            <div class="filter-row">
+                <div class="filter-item">
+                    <label for="city">城市：</label>
+                    <input type="text" id="city" placeholder="请输入城市名称" style="width: 150px; padding: 5px;">
+                </div>
+                
+                <div class="filter-item">
+                    <label for="hotel-type">酒店星级：</label>
+                    <select id="hotel-type">
+                        <option value="">全部</option>
+                        <option value="2星级">2星级</option>
+                        <option value="3星级">3星级</option>
+                        <option value="4星级">4星级</option>
+                        <option value="5星级">5星级</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="hotel-rating">评分：</label>
+                    <select id="hotel-rating">
+                        <option value="">全部</option>
+                        <option value="4.5+">4.5分以上</option>
+                        <option value="4.0+">4.0分以上</option>
+                        <option value="3.5+">3.5分以上</option>
+                        <option value="3.0+">3.0分以上</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="hotel-price">价格范围：</label>
+                    <select id="hotel-price">
+                        <option value="">全部</option>
+                        <option value="0-200">0-200元</option>
+                        <option value="200-400">200-400元</option>
+                        <option value="400-600">400-600元</option>
+                        <option value="600-800">600-800元</option>
+                        <option value="800+">800元以上</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <button class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                    <button class="btn btn-primary" onclick="loadHotels()">筛选</button>
+                </div>
+            </div>
+            
+
+            
+            <!-- 景点搜索功能 -->
+            <div class="filter-row" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                <div class="filter-item" style="position: relative;">
+                    <label for="attraction">景点名称：</label>
+                    <div style="position: relative; display: inline-block;">
+                        <input type="text" id="attraction" placeholder="请输入景点名称" style="width: 200px; padding: 5px;">
+                        <button class="btn btn-sm btn-outline-secondary" style="position: absolute; right: 0; top: 0; height: 28px; padding: 0 10px;">搜索</button>
+                        <div class="attraction-list" id="attractionList" style="position: absolute; top: 100%; left: 0; width: 100%; max-height: 300px; overflow-y: auto; background: white; border: 1px solid #ddd; border-top: none; z-index: 1000;">
+                            <!-- 搜索结果将显示在这里 -->
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-item">
+                    <label for="attraction-radius">搜索半径（公里）：</label>
+                    <select id="attraction-radius" style="width: 100px;">
+                        <option value="1">1</option>
+                        <option value="3">3</option>
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="attraction-limit">推荐数量：</label>
+                    <select id="attraction-limit" style="width: 80px;">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <button class="btn btn-primary" onclick="loadHotelsByAttraction()">搜索附近酒店</button>
+                </div>
+            </div>
+            
+
+        </div>
+        
+        <!-- 酒店列表区 -->
+        <div class="section">
+            <h2 class="section-title">
+                酒店列表
+                <span style="font-size: 16px; font-weight: normal; color: #666;">共找到 0 个酒店</span>
+            </h2>
+            
+            <div class="card-grid" id="hotel-list">
+                <!-- 酒店卡片将通过JavaScript动态生成 -->
+                <div style="text-align: center; padding: 50px; color: #999;">
+                    暂无酒店数据，请导入酒店数据集或使用地理位置推荐功能
+                </div>
+            </div>
+        </div>
+        
+        <!-- 分页控件 -->
+        <div class="pagination">
+            <a href="#">上一页</a>
+            <a href="#" class="active">1</a>
+            <a href="#">2</a>
+            <a href="#">3</a>
+            <a href="#">4</a>
+            <a href="#">5</a>
+            <a href="#">下一页</a>
+            <a href="#">末页</a>
+            <span style="margin-left: 10px; font-size: 14px;">共 1 页，到第 <input type="text" style="width: 40px; padding: 5px; text-align: center;" value="1"> 页</span>
+            <button class="btn" style="margin-left: 10px; padding: 5px 15px;">确定</button>
+        </div>
+    </div>
+    
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
+    <script>
+        // 分页相关变量
+        let currentPage = 1;
+        let totalPages = 1;
+        let pageSize = 10;
+        
+        // 景点搜索相关变量
+        let searchTimeout = null;
+        
+        // 初始化
+        function init() {
+            // 为景点搜索输入框添加事件监听器
+            const attractionInput = document.getElementById('attraction');
+            if (attractionInput) {
+                attractionInput.addEventListener('input', handleAttractionInput);
+                attractionInput.addEventListener('blur', function() {
+                    // 延迟隐藏下拉框，以便用户可以点击搜索结果
+                    setTimeout(function() {
+                        document.getElementById('attractionList').innerHTML = '';
+                    }, 200);
+                });
+                attractionInput.addEventListener('focus', function() {
+                    // 如果输入框有内容，显示搜索结果
+                    if (attractionInput.value.trim()) {
+                        searchAttraction(attractionInput.value.trim());
+                    }
+                });
+            }
+            
+            // 为搜索按钮添加点击事件
+            const searchButton = document.querySelector('.filter-item button.btn-outline-secondary');
+            if (searchButton) {
+                searchButton.addEventListener('click', function() {
+                    const attraction = document.getElementById('attraction').value.trim();
+                    if (attraction) {
+                        searchAttraction(attraction);
+                    }
+                });
+            }
+        }
+        
+        // 处理景点输入
+        function handleAttractionInput() {
+            const attraction = this.value.trim();
+            
+            // 清除之前的定时器
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+            
+            // 设置新的定时器，实现防抖
+            searchTimeout = setTimeout(function() {
+                if (attraction) {
+                    searchAttraction(attraction);
+                } else {
+                    // 清空输入框时，隐藏下拉框
+                    document.getElementById('attractionList').innerHTML = '';
+                }
+            }, 300);
+        }
+        
+        // 搜索景点
+        function searchAttraction(keyword) {
+            // 调用高德地图搜索API
+            fetch(`/fusion/poi?keywords=${encodeURIComponent(keyword)}&city=&page=1&offset=10`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const pois = data.data.pois;
+                        displayAttractionResults(pois);
+                    }
+                })
+                .catch(error => {
+                    console.error('搜索景点失败:', error);
+                });
+        }
+        
+        // 显示景点搜索结果
+        function displayAttractionResults(results) {
+            const attractionList = document.getElementById('attractionList');
+            attractionList.innerHTML = '';
+            
+            results.forEach(result => {
+                const attractionItem = document.createElement('div');
+                attractionItem.style.padding = '8px 10px';
+                attractionItem.style.cursor = 'pointer';
+                attractionItem.style.borderBottom = '1px solid #f0f0f0';
+                attractionItem.style.hover = 'background-color: #f5f5f5';
+                attractionItem.innerHTML = `
+                    <strong>${result.name}</strong><br>
+                    <small style="color: #666;">${result.address || '地址信息'}</small>
+                `;
+                
+                // 添加鼠标悬停效果
+                attractionItem.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = '#f5f5f5';
+                });
+                attractionItem.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = 'white';
+                });
+                
+                // 添加点击事件，将景点名称填充到输入框
+                attractionItem.addEventListener('click', function() {
+                    document.getElementById('attraction').value = result.name;
+                    attractionList.innerHTML = '';
+                });
+                
+                attractionList.appendChild(attractionItem);
+            });
+        }
+        
+        // 重置筛选条件
+        function resetFilters() {
+            document.getElementById('city').value = '';
+            document.getElementById('hotel-type').value = '';
+            document.getElementById('hotel-rating').value = '';
+            document.getElementById('hotel-price').value = '';
+            
+
+            
+            // 重置到第一页
+            currentPage = 1;
+            
+            // 重新加载酒店数据
+            loadHotels();
+        }
+        
+        // 酒店卡片悬停效果
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.cursor = 'pointer';
+            });
+        });
+        
+        // 从后端API获取酒店数据
+        function loadHotels() {
+            // 获取筛选条件
+            const city = document.getElementById('city').value;
+            const hotelType = document.getElementById('hotel-type').value;
+            const hotelRating = document.getElementById('hotel-rating').value;
+            const hotelPrice = document.getElementById('hotel-price').value;
+            
+            // 构建请求URL
+            let url = `/api/hotel/list?page=${currentPage}&size=${pageSize}&`;
+            if (city) url += `city=${encodeURIComponent(city)}&`;
+            if (hotelType) url += `type=${encodeURIComponent(hotelType)}&`;
+            
+            // 处理评分筛选
+            if (hotelRating) {
+                const minRating = hotelRating.replace('+', '');
+                url += `minRating=${minRating}&`;
+            }
+            
+            // 处理价格筛选
+            if (hotelPrice) {
+                const priceRange = hotelPrice.split('-');
+                if (priceRange.length === 2) {
+                    url += `minPrice=${priceRange[0]}&maxPrice=${priceRange[1]}&`;
+                } else if (hotelPrice.endsWith('+')) {
+                    const minPrice = hotelPrice.replace('+', '');
+                    url += `minPrice=${minPrice}&`;
+                }
+            }
+            
+            // 移除末尾的&符号
+            url = url.replace(/&$/, '');
+            
+            // 显示加载中
+            document.getElementById('hotel-list').innerHTML = `
+                <div style="text-align: center; padding: 50px; color: #999;">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">加载中...</span>
+                    </div>
+                    <p style="margin-top: 20px;">正在加载酒店数据...</p>
+                </div>
+            `;
+            
+            // 发送AJAX请求
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const hotels = data.hotels || [];
+                    const total = data.total || 0;
+                    totalPages = data.pages || 1;
+                    
+                    if (hotels.length === 0) {
+                        document.querySelector('.section-title span').textContent = `共找到 ${total} 个酒店`;
+                        document.getElementById('hotel-list').innerHTML = `
+                            <div style="text-align: center; padding: 50px; color: #999;">
+                                暂无符合条件的酒店数据
+                                <p style="margin-top: 10px; font-size: 14px; color: #666;">请导入酒店数据集或使用地理位置推荐功能</p>
+                            </div>
+                        `;
+                    } else {
+                        document.querySelector('.section-title span').textContent = `共找到 ${total} 个酒店`;
+                        let hotelHtml = '';
+                        hotels.forEach(hotel => {
+                            hotelHtml += `
+                                <div class="card">
+                                    <img src="${hotel.image || 'https://picsum.photos/id/1025/300/200'}" alt="${hotel.name}">
+                                    <div class="card-body">
+                                        <h3 class="card-title">${hotel.name}</h3>
+                                        <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 10px;">
+                                            <span class="rating">${hotel.rating || '0.0'}分</span>
+                                            <span style="color: #999; font-size: 14px;">(${hotel.reviews || 0}评价)</span>
+                                        </div>
+                                        <p class="card-text">${hotel.address || '地址信息'}</p>
+                                        <div class="card-meta">
+                                            <span class="hotel-price">¥${hotel.price || 0}起</span>
+                                            <span>${hotel.province || '省份'} · ${hotel.city || '城市'} · ${hotel.type || '酒店类型'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        document.getElementById('hotel-list').innerHTML = hotelHtml;
+                    }
+                    
+                    // 更新分页控件
+                    updatePagination();
+                })
+                .catch(error => {
+                    console.error('获取酒店数据失败:', error);
+                    document.querySelector('.section-title span').textContent = '共找到 0 个酒店';
+                    document.getElementById('hotel-list').innerHTML = `
+                        <div style="text-align: center; padding: 50px; color: #999;">
+                            获取酒店数据失败，请刷新页面重试
+                            <button class="btn btn-primary" style="margin-top: 20px;" onclick="loadHotels()">
+                                重新加载
+                            </button>
+                        </div>
+                    `;
+                    // 更新分页控件
+                    updatePagination();
+                });
+        }
+        
+        // 更新分页控件
+        function updatePagination() {
+            const pagination = document.querySelector('.pagination');
+            if (!pagination) return;
+            
+            let paginationHtml = '';
+            
+            // 首页
+            paginationHtml += `<a href="#" onclick="changePage(1)" ${currentPage === 1 ? 'style="color: #ccc; pointer-events: none;"' : ''}>首页</a>`;
+            
+            // 上一页
+            paginationHtml += `<a href="#" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'style="color: #ccc; pointer-events: none;"' : ''}>上一页</a>`;
+            
+            // 页码
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, startPage + 4);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHtml += `<a href="#" onclick="changePage(${i})" ${i === currentPage ? 'class="active"' : ''}>${i}</a>`;
+            }
+            
+            // 下一页
+            paginationHtml += `<a href="#" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'style="color: #ccc; pointer-events: none;"' : ''}>下一页</a>`;
+            
+            // 末页
+            paginationHtml += `<a href="#" onclick="changePage(${totalPages})" ${currentPage === totalPages ? 'style="color: #ccc; pointer-events: none;"' : ''}>末页</a>`;
+            
+            // 页码输入
+            paginationHtml += `<span style="margin-left: 10px; font-size: 14px;">共 ${totalPages} 页，到第 <input type="text" style="width: 40px; padding: 5px; text-align: center;" value="${currentPage}" onchange="jumpToPage(this.value)"> 页</span>`;
+            paginationHtml += `<button class="btn" style="margin-left: 10px; padding: 5px 15px;" onclick="jumpToPage(document.querySelector('.pagination input').value)">确定</button>`;
+            
+            pagination.innerHTML = paginationHtml;
+        }
+        
+        // 切换页码
+        function changePage(page) {
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            loadHotels();
+        }
+        
+        // 跳转到指定页码
+        function jumpToPage(pageStr) {
+            const page = parseInt(pageStr);
+            if (!isNaN(page) && page >= 1 && page <= totalPages) {
+                currentPage = page;
+                loadHotels();
+            }
+        }
+        
+        // 根据景点名称获取附近酒店
+        function loadHotelsByAttraction() {
+            const attraction = document.getElementById('attraction').value;
+            const radius = document.getElementById('attraction-radius').value;
+            const limit = document.getElementById('attraction-limit').value;
+            
+            if (!attraction) {
+                alert('请输入景点名称');
+                return;
+            }
+            
+            // 显示加载中
+            document.getElementById('hotel-list').innerHTML = `
+                <div style="text-align: center; padding: 50px; color: #999;">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">加载中...</span>
+                    </div>
+                    <p style="margin-top: 20px;">正在搜索景点并获取附近的酒店数据...</p>
+                </div>
+            `;
+            
+            // 构建请求URL
+            const url = `/api/hotel/nearby-by-attraction?attraction=${encodeURIComponent(attraction)}&radius=${radius}&limit=${limit}`;
+            
+            // 发送请求
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const hotels = data.hotels || [];
+                        const count = data.count || 0;
+                        const attractionName = data.attraction || attraction;
+                        
+                        document.querySelector('.section-title span').textContent = `共找到 ${count} 个 ${attractionName} 附近的酒店`;
+                        
+                        if (hotels.length === 0) {
+                            document.getElementById('hotel-list').innerHTML = `
+                                <div style="text-align: center; padding: 50px; color: #999;">
+                                    ${attractionName} 附近暂无酒店数据
+                                </div>
+                            `;
+                        } else {
+                            let hotelHtml = '';
+                            hotels.forEach(hotel => {
+                                hotelHtml += `
+                                    <div class="card">
+                                        <img src="${hotel.image || 'https://picsum.photos/id/1025/300/200'}" alt="${hotel.name}">
+                                        <div class="card-body">
+                                            <h3 class="card-title">${hotel.name}</h3>
+                                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                                <span class="rating">${hotel.rating || '0.0'}分</span>
+                                                <span style="color: #999; font-size: 14px;">(${hotel.reviews || 0}评价)</span>
+                                                <span style="color: #ff6b6b; font-size: 14px;">距离: ${hotel.distance.toFixed(2)}公里</span>
+                                            </div>
+                                            <p class="card-text">${hotel.address || '地址信息'}</p>
+                                            <div class="card-meta">
+                                                <span class="hotel-price">¥${hotel.price || 0}起</span>
+                                                <span>${hotel.province || '省份'} · ${hotel.city || '城市'} · ${hotel.type || '酒店类型'}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            document.getElementById('hotel-list').innerHTML = hotelHtml;
+                        }
+                        
+                        // 更新分页控件，设置总页数为1
+                        currentPage = 1;
+                        totalPages = 1;
+                        updatePagination();
+                    } else {
+                        document.querySelector('.section-title span').textContent = '共找到 0 个酒店';
+                        document.getElementById('hotel-list').innerHTML = `
+                            <div style="text-align: center; padding: 50px; color: #999;">
+                                获取酒店推荐失败: ${data.message}
+                            </div>
+                        `;
+                        
+                        // 更新分页控件，设置总页数为1
+                        currentPage = 1;
+                        totalPages = 1;
+                        updatePagination();
+                    }
+                })
+                .catch(error => {
+                    console.error('获取酒店推荐失败:', error);
+                    document.querySelector('.section-title span').textContent = '共找到 0 个酒店';
+                    document.getElementById('hotel-list').innerHTML = `
+                        <div style="text-align: center; padding: 50px; color: #999;">
+                            获取酒店推荐失败，请刷新页面重试
+                        </div>
+                    `;
+                    
+                    // 更新分页控件，设置总页数为1
+                    currentPage = 1;
+                    totalPages = 1;
+                    updatePagination();
+                });
+        }
+        
+        // 页面加载时初始化
+        window.addEventListener('load', function() {
+            init();
+            loadHotels();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 首页</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-title a {
+            font-size: 16px;
+            font-weight: normal;
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+        /* 轮播图样式 */
+        .carousel {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+        .carousel-inner {
+            height: 100%;
+        }
+        .carousel-inner .item {
+            height: 100%;
+        }
+        .carousel-inner .item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .carousel-caption {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+        /* 卡片样式 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .card-body {
+            padding: 15px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .card-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+        }
+        .rating {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        /* 热门目的地样式 */
+        .destination-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .destination-item {
+            position: relative;
+            height: 120px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .destination-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .destination-name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        /* 最新动态样式 */
+        .news-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .news-item img {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        .news-content {
+            flex: 1;
+        }
+        .news-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .news-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        /* 按钮样式 */
+        .btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #ff5252;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 搜索结果 -->
+        <div id="searchResults" style="display: none; margin-bottom: 30px;">
+            <h2 class="section-title">
+                搜索结果
+                <button id="closeSearch" style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 14px;">关闭</button>
+            </h2>
+            
+            <!-- 景点结果 -->
+            <div class="section" id="spotResults">
+                <h3 style="font-size: 18px; margin-bottom: 15px; color: #333;">景点</h3>
+                <div class="card-grid" id="spotResultsGrid">
+                    <!-- 动态加载景点结果 -->
+                </div>
+            </div>
+            
+            <!-- 攻略结果 -->
+            <div class="section" id="strategyResults">
+                <h3 style="font-size: 18px; margin-bottom: 15px; color: #333;">攻略</h3>
+                <div class="card-grid" id="strategyResultsGrid">
+                    <!-- 动态加载攻略结果 -->
+                </div>
+            </div>
+            
+            <!-- 行程结果 -->
+            <div class="section" id="itineraryResults">
+                <h3 style="font-size: 18px; margin-bottom: 15px; color: #333;">行程</h3>
+                <div class="card-grid" id="itineraryResultsGrid">
+                    <!-- 动态加载行程结果 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 轮播图 -->
+        <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel" style="height: 400px; overflow: hidden; border-radius: 8px;">
+            <ol class="carousel-indicators">
+                <li data-target="#carouselExampleIndicators" data-slide-to="0" class="active"></li>
+                <li data-target="#carouselExampleIndicators" data-slide-to="1"></li>
+                <li data-target="#carouselExampleIndicators" data-slide-to="2"></li>
+                <li data-target="#carouselExampleIndicators" data-slide-to="3"></li>
+            </ol>
+            <div class="carousel-inner" style="height: 100%;">
+                <div class="item active">
+                    <img src="https://tr-osdcp.qunarzz.com/tr-osd-tr-manager/img/d345a92777c25c32a19b0dbeb188883b.jpg_1200x800x99_f3a9cefe.jpg" class="d-block w-100" style="height: 100%; object-fit: cover;" alt="修仙桥景区">
+                </div>
+                <div class="item">
+                    <img src="https://tr-osdcp.qunarzz.com/tr-osd-tr-space/img/decc34e9ca444c4d74afe148d006c40c.jpg_1200x800x99_f4296671.jpg" class="d-block w-100" style="height: 100%; object-fit: cover;" alt="摆贝苗寨">
+                </div>
+                <div class="item">
+                    <img src="https://tr-osdcp.qunarzz.com/tr-osd-tr-manager/img/bcc0717eec126740d32cebc458ff4b41.jpg_1200x800x99_65a3c183.jpg" class="d-block w-100" style="height: 100%; object-fit: cover;" alt="西海群峰">
+                </div>
+                <div class="item">
+                    <img src="https://tr-osdcp.qunarzz.com/tr-osd-tr-manager/img/b47144209f353d4f3d383fabe580cc99.jpg_1200x800x99_32711eb5.jpg" class="d-block w-100" style="height: 100%; object-fit: cover;" alt="三友瀑布景区">
+                </div>
+            </div>
+            <a class="carousel-control-prev" href="#carouselExampleIndicators" role="button" data-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="sr-only">Previous</span>
+            </a>
+            <a class="carousel-control-next" href="#carouselExampleIndicators" role="button" data-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="sr-only">Next</span>
+            </a>
+        </div>
+
+        <!-- 个性化推荐 -->
+        <div class="section">
+            <h2 class="section-title">
+                为你推荐
+                <a href="recommendations.html">查看更多</a>
+            </h2>
+            <div id="personalizedRecommendations">
+                <div style="text-align: center; padding: 50px; color: #666;">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">加载中...</span>
+                    </div>
+                    <p style="margin-top: 20px;">正在为你生成个性化推荐...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 热门目的地 -->
+        <div class="section">
+            <h2 class="section-title">
+                热门目的地
+                <a href="spots.html">查看更多</a>
+            </h2>
+            <div class="destination-grid">
+                <a href="spots.html?city=北京" class="destination-item" style="text-decoration: none;">
+                    <img src="https://youimg1.c-ctrip.com/target/0101e1200084e9sckDCFD_D_10000_1200.jpg?proc=autoorient" alt="北京" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="destination-name">北京</div>
+                </a>
+                <a href="spots.html?city=上海" class="destination-item" style="text-decoration: none;">
+                    <img src="https://img1.qunarzz.com/travel/d2/1803/dd/6b7cf911dc59bab5.jpg" alt="上海" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="destination-name">上海</div>
+                </a>
+                <a href="spots.html?city=西安" class="destination-item" style="text-decoration: none;">
+                    <img src="https://img1.qunarzz.com/travel/poi/1806/1e/e39e64be5446d537.jpg_r_720x400x95_88660bcf.jpg" alt="西安" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="destination-name">西安</div>
+                </a>
+                <a href="spots.html?city=杭州" class="destination-item" style="text-decoration: none;">
+                    <img src="https://bpic.588ku.com/back_list_pic/20/12/03/d429b04015ad145a0635c8e338f1f5e2.jpg" alt="杭州" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="destination-name">杭州</div>
+                </a>
+                <a href="spots.html?city=成都" class="destination-item" style="text-decoration: none;">
+                    <img src="http://tr-osdcp.qunarzz.com/tr-osd-tr-space/img/f6d780cdc773e45b2903db05c8f5e2e7.jpg?ver=1" alt="成都" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="destination-name">成都</div>
+                </a>
+                <a href="spots.html?city=三亚" class="destination-item" style="text-decoration: none;">
+                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Sanya%20beach%20tropical%20paradise&image_size=landscape_4_3" alt="三亚" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="destination-name">三亚</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 热门攻略 -->
+        <div class="section">
+            <h2 class="section-title">
+                热门攻略
+                <a href="strategies.html">查看更多</a>
+            </h2>
+            <div class="card-grid" id="hotStrategies">
+                <!-- 动态加载热门攻略 -->
+            </div>
+        </div>
+
+        <!-- 最新动态 -->
+        <div class="section">
+            <h2 class="section-title">
+                最新动态
+                <a href="#">查看更多</a>
+            </h2>
+            <div class="news-item">
+                <img src="https://picsum.photos/id/1035/150/100" alt="动态">
+                <div class="news-content">
+                    <h3 class="news-title">春节旅游高峰即将到来，热门景点预订火爆</h3>
+                    <p class="news-meta">2026-01-20 · 旅游资讯 · 1.2k阅读</p>
+                </div>
+            </div>
+            <div class="news-item">
+                <img src="https://picsum.photos/id/1040/150/100" alt="动态">
+                <div class="news-content">
+                    <h3 class="news-title">新上线智能攻略生成功能，AI助你轻松规划旅程</h3>
+                    <p class="news-meta">2026-01-19 · 系统公告 · 892阅读</p>
+                </div>
+            </div>
+            <div class="news-item">
+                <img src="https://picsum.photos/id/1042/150/100" alt="动态">
+                <div class="news-content">
+                    <h3 class="news-title">冬日温泉度假好去处，全国温泉胜地推荐</h3>
+                    <p class="news-meta">2026-01-18 · 攻略分享 · 1.5k阅读</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部信息 -->
+    <div style="background-color: #333; color: white; padding: 40px 0; margin-top: 40px;">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+                <div style="flex: 1.2; margin-right: 30px;">
+                    <h3 style="color: #ff6b6b; margin-bottom: 20px; font-size: 18px; margin-top: 0;">旅游攻略推荐系统</h3>
+                    <p style="line-height: 1.6; margin-bottom: 15px; color: #ccc; font-size: 14px;">中国领先的旅游攻略平台，为您提供个性化的旅游推荐服务</p>
+                    <p style="line-height: 1.6; color: #ccc; font-size: 14px;">覆盖全国60,000+个旅游目的地，700,000+篇攻略，30,000+家旅游产品供应商</p>
+                </div>
+                <div style="flex: 1; margin-right: 30px;">
+                    <h4 style="color: #ff6b6b; margin-bottom: 20px; font-size: 16px; margin-top: 0;">关于我们</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 12px; color: #ccc; font-size: 14px;">关于我们</li>
+                        <li style="margin-bottom: 12px; color: #ccc; font-size: 14px;">联系我们</li>
+                        <li style="margin-bottom: 12px; color: #ccc; font-size: 14px;">隐私政策</li>
+                        <li style="margin-bottom: 12px; color: #ccc; font-size: 14px;">服务条款</li>
+                    </ul>
+                </div>
+                <div style="flex: 1; margin-right: 30px;">
+                    <h4 style="color: #ff6b6b; margin-bottom: 20px; font-size: 16px; margin-top: 0;">旅行服务</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 12px; color: #ccc; font-size: 14px;">APP下载</li>
+                        <li style="margin-bottom: 12px; color: #ccc; font-size: 14px;">攻略特价</li>
+                        <li style="margin-bottom: 12px; color: #ccc; font-size: 14px;">旅行商合作入驻</li>
+                    </ul>
+                </div>
+                <div style="flex: 1;">
+                    <h4 style="color: #ff6b6b; margin-bottom: 20px; font-size: 16px; margin-top: 0;">关注我们</h4>
+                    <div style="display: flex; gap: 20px;">
+                        <div style="text-align: center;">
+                            <div style="width: 80px; height: 80px; background: #444; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                                <span style="font-size: 30px;">📱</span>
+                            </div>
+                            <p style="font-size: 12px; color: #ccc;">官方APP</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="width: 80px; height: 80px; background: #444; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                                <span style="font-size: 30px;">📘</span>
+                            </div>
+                            <p style="font-size: 12px; color: #ccc;">订阅号</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="width: 80px; height: 80px; background: #444; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                                <span style="font-size: 30px;">💬</span>
+                            </div>
+                            <p style="font-size: 12px; color: #ccc;">服务号</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="border-top: 1px solid #444; padding-top: 20px; text-align: center; font-size: 14px; color: #999;">
+                <p style="margin-bottom: 10px;">旅行之前，先上旅游攻略推荐系统！</p>
+                <p>© 2026 旅游攻略推荐系统 版权所有 | 京ICP备12345678号</p>
+            </div>
+        </div>
+    </div>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
+    <script>
+        // 初始化轮播图
+        $(document).ready(function() {
+            // 确保DOM加载完成后初始化轮播图
+            var carousel = $('#carouselExampleIndicators');
+            if (carousel.length > 0) {
+                carousel.carousel({
+                    interval: 3000,
+                    wrap: true,
+                    pause: 'hover'
+                });
+                
+                // 手动绑定轮播控制事件
+                $('.carousel-control-prev').on('click', function(e) {
+                    e.preventDefault();
+                    carousel.carousel('prev');
+                });
+                
+                $('.carousel-control-next').on('click', function(e) {
+                    e.preventDefault();
+                    carousel.carousel('next');
+                });
+                
+                // 手动绑定指示器事件
+                $('.carousel-indicators li').on('click', function() {
+                    var index = $(this).data('slide-to');
+                    carousel.carousel(index);
+                });
+            }
+            
+            // 加载热门攻略
+            loadHotStrategies();
+        });
+        
+        // 加载热门攻略
+        function loadHotStrategies() {
+            $.ajax({
+                url: 'http://localhost:8080/api/strategies/hot',
+                type: 'GET',
+                data: {
+                    limit: 6
+                },
+                success: function(response) {
+                    if (response.success) {
+                        var strategies = response.data;
+                        var hotStrategiesContainer = $('#hotStrategies');
+                        hotStrategiesContainer.empty();
+                        
+                        strategies.forEach(function(strategy) {
+                            var card = $('<div class="card" style="height: 100%;">');
+                            var cardBody = $('<div class="card-body">');
+                            
+                            // 处理标签
+                            let tagsHtml = '';
+                            if (strategy.tags) {
+                                const tags = strategy.tags.split(',');
+                                tags.forEach(tag => {
+                                    tagsHtml += `<span class="tag">${tag.trim()}</span>`;
+                                });
+                            }
+                            
+                            var titleText = strategy.theme || strategy.destination || '未命名攻略';
+                            var title = $('<h3 class="card-title" style="font-weight: bold;">').text(titleText);
+                            var meta = $('<div class="strategy-meta" style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px; font-size: 14px; color: #666;">');
+                            var location = strategy.destination || '';
+                            meta.append('<div class="strategy-meta-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-map-marker" style="color: #ff6b6b;"></i><span>' + location + '</span></div>');
+                            meta.append('<div style="display: flex; gap: 5px; margin-bottom: 0;">' + tagsHtml + '</div>');
+                            
+                            var content = $('<p class="card-text" style="margin-bottom: 15px; color: #666; line-height: 1.5;">').text(strategy.content.substring(0, 80) + '...');
+                            
+                            var stats = $('<div class="strategy-stats" style="display: flex; gap: 15px; font-size: 12px; color: #999;">');
+                            stats.append('<div class="strategy-stats-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-eye"></i><span>浏览量：' + strategy.view_count + '</span></div>');
+                            stats.append('<div class="strategy-stats-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-comment"></i><span>评论数：' + (strategy.comment_count || 0) + '</span></div>');
+                            stats.append('<div class="strategy-stats-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-heart"></i><span>点赞数：' + (strategy.likes || 0) + '</span></div>');
+                            
+                            cardBody.append(title);
+                            cardBody.append(meta);
+                            cardBody.append(content);
+                            cardBody.append(stats);
+                            
+                            // 添加点击事件，跳转到详情页
+                            card.on('click', function() {
+                                window.location.href = 'strategy_detail.html?id=' + strategy.id;
+                            });
+                            
+                            card.append(cardBody);
+                            hotStrategiesContainer.append(card);
+                        });
+                    } else {
+                        console.error('加载热门攻略失败:', response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('加载热门攻略失败:', error);
+                }
+            });
+        }
+        
+        // 搜索功能
+        function initSearch() {
+            // 绑定搜索按钮点击事件
+            $('.btn.btn-danger').on('click', function() {
+                performSearch();
+            });
+            
+            // 绑定回车键事件
+            $('input[placeholder="搜索景点、攻略、行程..."]').on('keypress', function(e) {
+                if (e.which === 13) {
+                    performSearch();
+                }
+            });
+            
+            // 绑定关闭搜索结果事件
+            $('#closeSearch').on('click', function() {
+                $('#searchResults').hide();
+                // 显示轮播图和其他内容
+                $('#carouselExampleIndicators').show();
+                $('.section').show();
+            });
+        }
+        
+        // 执行搜索
+        function performSearch() {
+            const keyword = $('input[placeholder="搜索景点、攻略、行程..."]').val().trim();
+            if (!keyword) return;
+            
+            // 显示搜索结果区域，隐藏其他内容
+            $('#searchResults').show();
+            $('#carouselExampleIndicators').hide();
+            $('.section').show();
+            
+            // 清空结果区域
+            $('#spotResultsGrid').empty();
+            $('#strategyResultsGrid').empty();
+            $('#itineraryResultsGrid').empty();
+            
+            // 显示加载状态
+            $('#spotResultsGrid').html('<div class="loading">加载中...</div>');
+            $('#strategyResultsGrid').html('<div class="loading">加载中...</div>');
+            $('#itineraryResultsGrid').html('<div class="loading">加载中...</div>');
+            
+            // 搜索景点
+            searchSpots(keyword);
+            
+            // 搜索攻略
+            searchStrategies(keyword);
+            
+            // 搜索行程（暂时使用攻略数据）
+            searchItineraries(keyword);
+        }
+        
+        // 搜索景点
+        function searchSpots(keyword) {
+            $.ajax({
+                url: 'http://localhost:8080/api/attractions',
+                type: 'GET',
+                data: {
+                    search: keyword,
+                    page: 1,
+                    pageSize: 6
+                },
+                success: function(response) {
+                    const spotResultsGrid = $('#spotResultsGrid');
+                    spotResultsGrid.empty();
+                    
+                    if (response.attractions && response.attractions.length > 0) {
+                        response.attractions.forEach(function(spot) {
+                            var card = $('<div class="card" style="height: 100%;">');
+                            var cardBody = $('<div class="card-body">');
+                            
+                            var imageUrl = spot.imageUrl || 'https://picsum.photos/id/1039/300/200';
+                            var img = $('<img>').attr('src', imageUrl).attr('alt', spot.name);
+                            
+                            var title = $('<h3 class="card-title">').text(spot.name);
+                            var content = $('<p class="card-text">').text((spot.description || '').substring(0, 80) + '...');
+                            var meta = $('<div class="card-meta">');
+                            meta.append('<span class="rating">' + (spot.rating || '暂无评分') + '★</span>');
+                            meta.append('<span>' + (spot.address || '') + '</span>');
+                            
+                            cardBody.append(title);
+                            cardBody.append(content);
+                            cardBody.append(meta);
+                            
+                            // 添加点击事件，跳转到详情页
+                            card.on('click', function() {
+                                window.location.href = 'spot_detail.html?id=' + spot.id;
+                            });
+                            
+                            card.append(img);
+                            card.append(cardBody);
+                            spotResultsGrid.append(card);
+                        });
+                    } else {
+                        spotResultsGrid.html('<div class="loading">暂无相关景点</div>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#spotResultsGrid').html('<div class="loading">加载失败，请重试</div>');
+                }
+            });
+        }
+        
+        // 搜索攻略
+        function searchStrategies(keyword) {
+            $.ajax({
+                url: 'http://localhost:8080/api/strategies',
+                type: 'GET',
+                data: {
+                    search: keyword,
+                    page: 1,
+                    pageSize: 6
+                },
+                success: function(response) {
+                    const strategyResultsGrid = $('#strategyResultsGrid');
+                    strategyResultsGrid.empty();
+                    
+                    if (response.strategies && response.strategies.length > 0) {
+                        response.strategies.forEach(function(strategy) {
+                            var card = $('<div class="card" style="height: 100%;">');
+                            var cardBody = $('<div class="card-body">');
+                            
+                            // 处理标签
+                            let tagsHtml = '';
+                            if (strategy.tags) {
+                                const tags = strategy.tags.split(',');
+                                tags.forEach(tag => {
+                                    tagsHtml += `<span class="tag">${tag.trim()}</span>`;
+                                });
+                            }
+                            
+                            var titleText = strategy.theme || strategy.destination || '未命名攻略';
+                            var title = $('<h3 class="card-title" style="font-weight: bold;">').text(titleText);
+                            var meta = $('<div class="strategy-meta" style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px; font-size: 14px; color: #666;">');
+                            var location = strategy.destination || '';
+                            meta.append('<div class="strategy-meta-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-map-marker" style="color: #ff6b6b;"></i><span>' + location + '</span></div>');
+                            meta.append('<div style="display: flex; gap: 5px; margin-bottom: 0;">' + tagsHtml + '</div>');
+                            
+                            var content = $('<p class="card-text" style="margin-bottom: 15px; color: #666; line-height: 1.5;">').text((strategy.experience || '').substring(0, 80) + '...');
+                            
+                            var stats = $('<div class="strategy-stats" style="display: flex; gap: 15px; font-size: 12px; color: #999;">');
+                            stats.append('<div class="strategy-stats-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-eye"></i><span>浏览量：' + (strategy.views || 0) + '</span></div>');
+                            stats.append('<div class="strategy-stats-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-comment"></i><span>评论数：' + (strategy.comment_count || 0) + '</span></div>');
+                            stats.append('<div class="strategy-stats-item" style="display: flex; align-items: center; gap: 5px;"><i class="fa fa-heart"></i><span>点赞数：' + (strategy.likes || 0) + '</span></div>');
+                            
+                            cardBody.append(title);
+                            cardBody.append(meta);
+                            cardBody.append(content);
+                            cardBody.append(stats);
+                            
+                            // 添加点击事件，跳转到详情页
+                            card.on('click', function() {
+                                window.location.href = 'strategy_detail.html?id=' + strategy.id;
+                            });
+                            
+                            card.append(cardBody);
+                            strategyResultsGrid.append(card);
+                        });
+                    } else {
+                        strategyResultsGrid.html('<div class="loading">暂无相关攻略</div>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#strategyResultsGrid').html('<div class="loading">加载失败，请重试</div>');
+                }
+            });
+        }
+        
+        // 搜索行程
+        function searchItineraries(keyword) {
+            $.ajax({
+                url: 'http://localhost:8080/api/itinerary/search',
+                type: 'GET',
+                data: {
+                    keyword: keyword,
+                    page: 1,
+                    pageSize: 6
+                },
+                success: function(response) {
+                    const itineraryResultsGrid = $('#itineraryResultsGrid');
+                    itineraryResultsGrid.empty();
+                    
+                    if (response.success && response.data && response.data.length > 0) {
+                        response.data.forEach(function(itinerary) {
+                            var card = $('<div class="card" style="height: 100%;">');
+                            var cardBody = $('<div class="card-body">');
+                            
+                            var titleText = itinerary.title || '未命名行程';
+                            var title = $('<h3 class="card-title" style="font-weight: bold;">').text(titleText);
+                            var content = $('<p class="card-text" style="margin-bottom: 15px; color: #666; line-height: 1.5;">').text((itinerary.description || '').substring(0, 80) + '...');
+                            var meta = $('<div class="card-meta">');
+                            meta.append('<span>' + (itinerary.destination || '') + '</span>');
+                            
+                            cardBody.append(title);
+                            cardBody.append(content);
+                            cardBody.append(meta);
+                            
+                            // 添加点击事件，跳转到详情页
+                            card.on('click', function() {
+                                window.location.href = 'itinerary_detail.html?id=' + itinerary.id;
+                            });
+                            
+                            card.append(cardBody);
+                            itineraryResultsGrid.append(card);
+                        });
+                    } else {
+                        itineraryResultsGrid.html('<div class="loading">暂无相关行程</div>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#itineraryResultsGrid').html('<div class="loading">加载失败，请重试</div>');
+                }
+            });
+        }
+        
+        // 初始化搜索功能
+        $(document).ready(function() {
+            initSearch();
+            loadPersonalizedRecommendations();
+        });
+        
+        // 加载个性化推荐
+        function loadPersonalizedRecommendations() {
+            // 获取当前登录用户
+            const username = localStorage.getItem('username');
+            
+            // 如果用户未登录，显示默认推荐
+            if (!username) {
+                loadDefaultRecommendations();
+                return;
+            }
+            
+            // 加载用户偏好
+            $.ajax({
+                url: 'http://localhost:8080/api/user/preferences/get',
+                type: 'GET',
+                data: {
+                    username: username
+                },
+                success: function(preferenceResponse) {
+                    if (preferenceResponse.status === 'success' && preferenceResponse.data) {
+                        // 根据用户偏好获取推荐
+                        loadRecommendedAttractions();
+                        loadRecommendedStrategies();
+                    } else {
+                        // 如果用户没有设置偏好，显示默认推荐
+                        loadDefaultRecommendations();
+                    }
+                },
+                error: function() {
+                    // 出错时显示默认推荐
+                    loadDefaultRecommendations();
+                }
+            });
+        }
+        
+        // 加载默认推荐（未登录用户或无偏好设置）
+        function loadDefaultRecommendations() {
+            const container = $('#personalizedRecommendations');
+            container.empty();
+            
+            // 显示默认推荐内容
+            const defaultRecommendations = [
+                {
+                    type: 'attraction',
+                    id: 1,
+                    name: '颐和园',
+                    description: '中国现存规模最大、保存最完整的皇家园林',
+                    rating: 4.8,
+                    location: '北京 · 历史文化',
+                    image: 'https://picsum.photos/id/1025/300/200'
+                },
+                {
+                    type: 'strategy',
+                    id: 1,
+                    name: '北京三日游经典攻略',
+                    description: '带你领略北京的历史文化和现代魅力',
+                    views: 3200,
+                    likes: 156,
+                    image: 'https://picsum.photos/id/1039/300/200'
+                },
+                {
+                    type: 'attraction',
+                    id: 2,
+                    name: '天坛',
+                    description: '明清两代皇帝祭天祈谷之地',
+                    rating: 4.7,
+                    location: '北京 · 历史文化',
+                    image: 'https://picsum.photos/id/1054/300/200'
+                }
+            ];
+            
+            const cardGrid = $('<div class="card-grid">');
+            defaultRecommendations.forEach(item => {
+                const card = $('<div class="card">');
+                const img = $('<img>').attr('src', item.image).attr('alt', item.name);
+                const cardBody = $('<div class="card-body">');
+                const title = $('<h3 class="card-title">').text(item.name);
+                const content = $('<p class="card-text">').text(item.description);
+                const meta = $('<div class="card-meta">');
+                
+                if (item.type === 'attraction') {
+                    meta.append('<span class="rating">' + item.rating + '分</span>');
+                    meta.append('<span>' + item.location + '</span>');
+                    card.on('click', function() {
+                        window.location.href = 'spot_detail.html?id=' + item.id;
+                    });
+                } else if (item.type === 'strategy') {
+                    meta.append('<span>' + (item.views / 1000).toFixed(1) + 'k阅读</span>');
+                    meta.append('<span>' + item.likes + '点赞</span>');
+                    card.on('click', function() {
+                        window.location.href = 'strategy_detail.html?id=' + item.id;
+                    });
+                }
+                
+                cardBody.append(title);
+                cardBody.append(content);
+                cardBody.append(meta);
+                card.append(img);
+                card.append(cardBody);
+                cardGrid.append(card);
+            });
+            
+            container.append(cardGrid);
+        }
+        
+        // 加载推荐景点
+        function loadRecommendedAttractions() {
+            const username = localStorage.getItem('username');
+            if (!username) {
+                loadDefaultRecommendations();
+                return;
+            }
+            
+            $.ajax({
+                url: 'http://localhost:8080/api/recommendations/attractions',
+                type: 'GET',
+                data: {
+                    username: username,
+                    limit: 3
+                },
+                success: function(response) {
+                    if (response.status === 'success' && response.attractions && response.attractions.length > 0) {
+                        const container = $('#personalizedRecommendations');
+                        
+                        // 清空容器
+                        container.empty();
+                        
+                        const cardGrid = $('<div class="card-grid">');
+                        
+                        // 添加景点推荐
+                        response.attractions.forEach(attraction => {
+                            const card = $('<div class="card">');
+                            const imageUrl = attraction.imageUrl || 'https://picsum.photos/id/1039/300/200';
+                            const img = $('<img>').attr('src', imageUrl).attr('alt', attraction.name);
+                            const cardBody = $('<div class="card-body">');
+                            const title = $('<h3 class="card-title">').text(attraction.name);
+                            const content = $('<p class="card-text">').text((attraction.description || '').substring(0, 80) + '...');
+                            const meta = $('<div class="card-meta">');
+                            meta.append('<span class="rating">' + (attraction.rating || '暂无评分') + '分</span>');
+                            meta.append('<span>' + (attraction.address || '') + '</span>');
+                            
+                            cardBody.append(title);
+                            cardBody.append(content);
+                            cardBody.append(meta);
+                            
+                            // 添加点击事件
+                            card.on('click', function() {
+                                window.location.href = 'spot_detail.html?id=' + attraction.id;
+                            });
+                            
+                            card.append(img);
+                            card.append(cardBody);
+                            cardGrid.append(card);
+                        });
+                        
+                        // 加载推荐攻略
+                        loadRecommendedStrategies(cardGrid, container);
+                    } else {
+                        loadDefaultRecommendations();
+                    }
+                },
+                error: function() {
+                    loadDefaultRecommendations();
+                }
+            });
+        }
+        
+        // 加载推荐攻略
+        function loadRecommendedStrategies(cardGrid, container) {
+            const username = localStorage.getItem('username');
+            if (!username) {
+                loadDefaultRecommendations();
+                return;
+            }
+            
+            $.ajax({
+                url: 'http://localhost:8080/api/recommendations/strategies',
+                type: 'GET',
+                data: {
+                    username: username,
+                    limit: 3
+                },
+                success: function(response) {
+                    if (response.success && response.data && response.data.length > 0) {
+                        response.data.forEach(strategy => {
+                            const card = $('<div class="card">');
+                            const cardBody = $('<div class="card-body">');
+                            
+                            var titleText = strategy.theme || strategy.destination || '未命名攻略';
+                            const title = $('<h3 class="card-title" style="font-weight: bold;">').text(titleText);
+                            const content = $('<p class="card-text">').text((strategy.content || '').substring(0, 80) + '...');
+                            const meta = $('<div class="card-meta">');
+                            meta.append('<span>' + (strategy.view_count || 0) + '阅读</span>');
+                            meta.append('<span>' + (strategy.likes || 0) + '点赞</span>');
+                            
+                            cardBody.append(title);
+                            cardBody.append(content);
+                            cardBody.append(meta);
+                            
+                            // 添加点击事件
+                            card.on('click', function() {
+                                window.location.href = 'strategy_detail.html?id=' + strategy.id;
+                            });
+                            
+                            card.append(cardBody);
+                            cardGrid.append(card);
+                        });
+                        
+                        container.append(cardGrid);
+                    } else {
+                        container.append(cardGrid);
+                    }
+                },
+                error: function() {
+                    container.append(cardGrid);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

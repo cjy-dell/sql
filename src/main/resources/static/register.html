@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 注册</title>
+    <script type="text/javascript" src="js/jquery-1.11.2.min.js"></script>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .register-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo h1 {
+            color: #ff6b6b;
+            font-size: 28px;
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 5px rgba(255, 107, 107, 0.3);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #ff5252;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .options a {
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+        .options a:hover {
+            text-decoration: underline;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .login-link a {
+            color: #ff6b6b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        .social-login {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .social-login h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .social-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .social-btn:hover {
+            transform: translateY(-3px);
+        }
+        .wechat {
+            background-color: #07c160;
+            color: white;
+        }
+        .qq {
+            background-color: #12b7f5;
+            color: white;
+        }
+        .weibo {
+            background-color: #e6162d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+
+        
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" placeholder="请输入用户名">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" placeholder="请输入邮箱">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">手机号</label>
+                <input type="tel" id="phone" placeholder="请输入手机号">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">确认密码</label>
+                <input type="password" id="confirmPassword" placeholder="请确认密码">
+            </div>
+            
+            <button type="button" id="btnRegister" class="btn">注册</button>
+            
+            <div class="login-link">
+                已有账号？ <a href="login.html">立即登录</a>
+            </div>
+            
+            <div class="social-login">
+                <h3>其他注册方式</h3>
+                <div class="social-buttons">
+                    <div class="social-btn wechat">微信</div>
+                    <div class="social-btn qq">QQ</div>
+                    <div class="social-btn weibo">微博</div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // 注册按钮点击事件
+            $("#btnRegister").click(function() {
+                // 收集表单数据
+                var registerData = {
+                    username: $("#username").val(),
+                    email: $("#email").val(),
+                    phone: $("#phone").val(),
+                    password: $("#password").val(),
+                    confirmPassword: $("#confirmPassword").val()
+                };
+
+                // 简单验证
+                if (!registerData.username || !registerData.email || !registerData.phone || !registerData.password || !registerData.confirmPassword) {
+                    alert("请填写所有字段！");
+                    return;
+                }
+
+                if (registerData.password !== registerData.confirmPassword) {
+                    alert("两次输入的密码不一致！");
+                    return;
+                }
+
+                // 调用后端注册API
+                $.ajax({
+                    url: "/register",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify(registerData),
+                    success: function(response) {
+                        if (response === "success") {
+                            alert("注册成功！");
+                            // 跳转到登录页面
+                            window.location.href = "login.html";
+                        } else {
+                            alert("注册失败，请稍后重试！");
+                        }
+                    },
+                    error: function() {
+                        alert("注册失败，请稍后重试！");
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 攻略列表</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .strategy-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .strategy-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .strategy-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .strategy-stats-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .strategy-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .author-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .strategy-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-body {
+            padding: 15px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .card-text {
+            margin-bottom: 15px;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: #f0f0f0;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-item select {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .sort-btn {
+            padding: 5px 15px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 4px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .sort-btn.active {
+            background-color: #007bff;
+            color: #fff;
+            border-color: #007bff;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+        
+        .pagination a {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #333;
+        }
+        
+        .pagination a.active {
+            background-color: #ff6b6b;
+            color: #fff;
+            border-color: #ff6b6b;
+        }
+        
+        .pagination a:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>旅游攻略</h1>
+        
+        <!-- 筛选条件区 -->
+        <div class="filter-area">
+            <h3>筛选条件</h3>
+            <div class="filter-row">
+                <div class="filter-item">
+                    <label for="region">地区：</label>
+                    <select id="region">
+                        <option value="">全部</option>
+                        <!-- 动态加载地区选项 -->
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="heat">热度：</label>
+                    <select id="heat">
+                        <option value="">全部</option>
+                        <option value="high">热度最高</option>
+                        <option value="low">热度最低</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <input type="text" id="searchInput" placeholder="搜索攻略..." style="padding: 5px; width: 200px; margin-right: 10px;">
+                    <button class="btn" id="searchBtn" onclick="searchStrategies()">搜索</button>
+                </div>
+                
+                <div class="filter-item">
+                    <button class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                    <button class="btn" onclick="filterByRegion()">筛选</button>
+                    <button class="btn" style="margin-left: 10px;" onclick="window.location.href='strategy_publish.html'">
+                        <i class="fa fa-plus"></i> 发布攻略
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 攻略列表区 -->
+        <div class="section">
+            <h2 class="section-title">
+                热门攻略
+                <span style="font-size: 16px; font-weight: normal; color: #666;" id="strategyCount">共找到 0 篇攻略</span>
+            </h2>
+            
+            <div class="card-grid" id="strategyList">
+                <!-- 动态加载攻略卡片 -->
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- 分页控件 -->
+        <div class="pagination" id="pagination">
+            <!-- 动态加载分页按钮 -->
+        </div>
+    </div>
+    
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let pageSize = 20;
+        let currentFilters = {
+            region: '',
+            search: '',
+            heat: ''
+        };
+        
+        // 页面加载时初始化
+        $(document).ready(function() {
+            loadRegions();
+            loadStrategies();
+        });
+        
+        // 加载地区列表
+        function loadRegions() {
+            $.ajax({
+                url: '/api/strategies/regions',
+                method: 'GET',
+                success: function(data) {
+                    const select = $('#region');
+                    data.forEach(item => {
+                        select.append(`<option value="${item.region}">${item.region}</option>`);
+                    });
+                },
+                error: function() {
+                    console.error('加载地区失败');
+                }
+            });
+        }
+        
+
+        
+        // 加载攻略列表
+        function loadStrategies() {
+            $('#strategyList').html('<div class="loading">加载中...</div>');
+            
+            $.ajax({
+                url: '/api/strategies',
+                method: 'GET',
+                data: {
+                    page: currentPage,
+                    pageSize: pageSize,
+                    region: currentFilters.region,
+                    search: currentFilters.search,
+                    heat: currentFilters.heat
+                },
+                success: function(data) {
+                    renderStrategies(data);
+                    renderPagination(data);
+                },
+                error: function() {
+                    $('#strategyList').html('<div class="loading">加载失败，请重试</div>');
+                }
+            });
+        }
+        
+        // 渲染攻略列表
+        function renderStrategies(data) {
+            const strategyList = $('#strategyList');
+            strategyList.empty();
+            
+            $('#strategyCount').text(`共找到 ${data.total} 篇攻略`);
+            
+            if (data.strategies.length === 0) {
+                strategyList.html('<div class="loading">暂无攻略数据</div>');
+                return;
+            }
+            
+            data.strategies.forEach(strategy => {
+                // 调试：查看strategy对象结构
+                console.log('Strategy data:', strategy);
+                
+                // 处理标签
+                let tagsHtml = '';
+                if (strategy.tags) {
+                    const tags = strategy.tags.split(',');
+                    tags.forEach(tag => {
+                        tagsHtml += `<span class="tag">${tag.trim()}</span>`;
+                    });
+                }
+                
+                // 处理图片
+                const imageUrl = strategy.imageUrl || 'https://picsum.photos/id/1061/300/200';
+                
+                // 构建目的地格式：省份·景区
+                const destination = strategy.destination || '';
+                
+                // 处理统计数据
+                const views = strategy.views || 0;
+                const comments = strategy.comment_count || 0;
+                const likes = strategy.likes || 0;
+                
+                // 构建卡片HTML
+                const cardHtml = `
+                    <div class="card" onclick="window.location.href='strategy_detail.html?id=${strategy.id}'">
+                        <div class="card-body">
+                            <h3 class="card-title">${sanitizeText(strategy.theme || destination)}</h3>
+                            <div class="strategy-meta">
+                                <div class="strategy-meta-item">
+                                    <i class="fa fa-map-marker" style="color: #ff6b6b;"></i>
+                                    <span>${sanitizeText(destination)}</span>
+                                </div>
+                                <div class="strategy-tags" style="margin-bottom: 0;">
+                                    ${tagsHtml}
+                                </div>
+                            </div>
+                            <p class="card-text">${truncateText(strategy.experience, 50)}</p>
+                            <div class="strategy-stats">
+                                <div class="strategy-stats-item">
+                                    <i class="fa fa-eye"></i>
+                                    <span>浏览量：${views}</span>
+                                </div>
+                                <div class="strategy-stats-item">
+                                    <i class="fa fa-comment"></i>
+                                    <span>评论数：${comments}</span>
+                                </div>
+                                <div class="strategy-stats-item">
+                                    <i class="fa fa-heart"></i>
+                                    <span>点赞数：${likes}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                strategyList.append(cardHtml);
+            });
+        }
+        
+        // 渲染分页
+        function renderPagination(data) {
+            const pagination = $('#pagination');
+            pagination.empty();
+            
+            const totalPages = data.totalPages;
+            
+            // 首页
+            pagination.append(`<a href="#" onclick="changePage(1)" ${currentPage === 1 ? 'style="pointer-events: none; opacity: 0.5;"' : ''}>首页</a>`);
+            
+            // 上一页
+            pagination.append(`<a href="#" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'style="pointer-events: none; opacity: 0.5;"' : ''}>上一页</a>`);
+            
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                if (i <= 5 || i > totalPages - 4 || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    pagination.append(`<a href="#" onclick="changePage(${i})" ${i === currentPage ? 'class="active"' : ''}>${i}</a>`);
+                } else if (i === 6 || i === totalPages - 3) {
+                    pagination.append(`<span>...</span>`);
+                }
+            }
+            
+            // 下一页
+            pagination.append(`<a href="#" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'style="pointer-events: none; opacity: 0.5;"' : ''}>下一页</a>`);
+            
+            // 末页
+            pagination.append(`<a href="#" onclick="changePage(${totalPages})" ${currentPage === totalPages ? 'style="pointer-events: none; opacity: 0.5;"' : ''}>末页</a>`);
+            
+            // 页码输入
+            pagination.append(`<span style="margin-left: 10px; font-size: 14px;">共 ${totalPages} 页，到第 <input type="text" id="pageInput" style="width: 40px; padding: 5px; text-align: center;" value="${currentPage}"> 页</span>`);
+            pagination.append(`<button class="btn" style="margin-left: 10px; padding: 5px 15px;" onclick="goToPage()">确定</button>`);
+        }
+        
+        // 切换页面
+        function changePage(page) {
+            if (page < 1 || page > $('#pagination').data('totalPages')) {
+                return;
+            }
+            currentPage = page;
+            loadStrategies();
+        }
+        
+        // 跳转到指定页面
+        function goToPage() {
+            const page = parseInt($('#pageInput').val());
+            if (!isNaN(page) && page > 0) {
+                changePage(page);
+            }
+        }
+        
+        // 应用筛选条件（保留用于兼容）
+        function applyFilters() {
+            currentFilters.region = $('#region').val();
+            currentFilters.search = $('#searchInput').val();
+            currentFilters.heat = $('#heat').val();
+            currentPage = 1; // 重置到第一页
+            loadStrategies();
+        }
+        
+        // 搜索攻略（只处理搜索输入）
+        function searchStrategies() {
+            currentFilters.search = $('#searchInput').val();
+            currentFilters.heat = $('#heat').val();
+            currentPage = 1; // 重置到第一页
+            loadStrategies();
+        }
+        
+        // 按地区筛选（只处理地区选择）
+        function filterByRegion() {
+            currentFilters.region = $('#region').val();
+            currentFilters.heat = $('#heat').val();
+            currentPage = 1; // 重置到第一页
+            loadStrategies();
+        }
+        
+        // 重置筛选条件
+        function resetFilters() {
+            $('#region').val('');
+            $('#searchInput').val('');
+            $('#heat').val('');
+            currentFilters.region = '';
+            currentFilters.search = '';
+            currentFilters.heat = '';
+            currentPage = 1; // 重置到第一页
+            loadStrategies();
+        }
+        
+        // 清理文本，移除HTML标签和特殊格式
+        function sanitizeText(text) {
+            if (!text) return '';
+            // 移除HTML标签
+            return text.replace(/<[^>]*>/g, '');
+        }
+        
+        // 截断文本并处理英文
+        function truncateText(text, maxLength) {
+            if (!text) return '';
+            
+            // 移除英文内容
+            text = text.replace(/[a-zA-Z]+/g, '');
+            
+            // 截断文本
+            if (text.length > maxLength) {
+                return text.substring(0, maxLength) + '...';
+            }
+            return text;
+        }
+    </script>
+</body>
+</html>

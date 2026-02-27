@@ -1,0 +1,85 @@
+table{
+    width: 100%;
+    border-collapse: collapse;
+}
+tr:nth-child(odd){
+    background-color: #f9f9f9;
+}
+td{
+    height: 42px;
+    border: 1px solid black;
+}
+.title{
+    width: 10%;
+    text-align: right;
+}
+
+#dandu{
+    margin-bottom: 20px;
+}
+#daohang{
+    width: 180px;
+    height: 30px;
+    background-color: #438db6;
+    color: white;
+    text-align: center;
+    line-height: 30px;
+    position: relative;
+}
+#daohang div{
+    position:absolute;
+    width: 15px;
+    height: 15px;
+    background-color: red;
+    top:0;
+    right: 0;
+    cursor: pointer;
+}
+#daohang div:hover{
+    width: 15.5px;
+    height: 15.5px;
+}
+#daohang div img{
+    position: relative;
+    top:-6.5px;
+}
+#daohangxian{
+    width: 100%;
+    height: 0px;
+    border: 1px solid #438db6;
+}
+.aaa input{
+    margin-left: 30px;
+    width: 85%;
+    height: 28px;
+}
+.aaa input[type="radio"]{
+    margin-left: 30px;
+    width: 18px;
+    height: 18px;
+}
+.button{
+    margin-left: 400px;
+    width: 60px !important;
+}
+.aaa select{
+    margin-left: 30px;
+    width: 85.8%;
+    height: 32px;
+}
+.aaa textarea{
+    margin-left: 30px;
+}
+.bbb input[type="text"]{
+    margin-left: 7px;
+    height: 28px;
+    width: 140px;
+}
+.bbb td{
+    text-align: center;
+}
+
+.element {
+    user-select: none;
+    -webkit-user-select: none;
+}

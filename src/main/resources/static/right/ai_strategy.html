@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - AI攻略生成</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .ai-strategy-container {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            flex: 0 0 400px;
+        }
+        
+        .output-section {
+            flex: 1;
+            min-width: 500px;
+        }
+        
+        .input-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .output-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-header, .output-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b6b;
+        }
+        
+        .input-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .input-tab {
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+            border: none;
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .input-tab.active {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        
+        .input-content {
+            margin-bottom: 20px;
+        }
+        
+        .natural-language-input {
+            display: block;
+        }
+        
+        .form-input {
+            display: none;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 0;
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .generate-btn:hover {
+            background-color: #ff5252;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b6b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .output-content {
+            min-height: 500px;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .output-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .preference-tags {
+            margin-top: 20px;
+        }
+        
+        .preference-tags h4 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .tag-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .tag-option {
+            padding: 8px 15px;
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .tag-option:hover {
+            background-color: #dee2e6;
+        }
+        
+        .tag-option.selected {
+            background-color: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI智能攻略生成</h1>
+        <p style="color: #666; margin-bottom: 30px;">只需输入您的旅游需求，AI将为您生成个性化的旅游攻略</p>
+        
+        <div class="ai-strategy-container">
+            <!-- 输入区域 -->
+            <div class="input-section">
+                <div class="input-header">旅游需求输入</div>
+                
+                <!-- 切换标签 -->
+                <div class="input-tabs">
+                    <button class="input-tab active" data-tab="natural">自然语言输入</button>
+                    <button class="input-tab" data-tab="form">表单输入</button>
+                </div>
+                
+                <!-- 自然语言输入 -->
+                <div class="input-content natural-language-input">
+                    <div class="form-group">
+                        <label for="naturalInput">请描述您的旅游需求（例如："我想在北京玩3天，喜欢历史文化，预算2000元"）</label>
+                        <textarea id="naturalInput" rows="8" placeholder="请详细描述您的旅游需求，包括目的地、天数、预算、偏好等信息..." style="width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 4px; resize: vertical;"></textarea>
+                    </div>
+                </div>
+                
+                <!-- 表单输入 -->
+                <div class="input-content form-input">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="destination">目的地</label>
+                            <input type="text" id="destination" placeholder="请输入目的地">
+                        </div>
+                        <div class="form-group">
+                            <label for="days">行程天数</label>
+                            <input type="number" id="days" min="1" placeholder="请输入天数">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="budget">预算范围</label>
+                            <input type="text" id="budget" placeholder="例如：2000-3000元">
+                        </div>
+                        <div class="form-group">
+                            <label for="people">出行人数</label>
+                            <input type="number" id="people" min="1" placeholder="请输入人数">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="travelType">出行方式</label>
+                            <select id="travelType">
+                                <option value="">请选择</option>
+                                <option value="自由行">自由行</option>
+                                <option value="跟团游">跟团游</option>
+                                <option value="自驾游">自驾游</option>
+                                <option value="半自助">半自助</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="travelTheme">旅行主题</label>
+                            <select id="travelTheme">
+                                <option value="">请选择</option>
+                                <option value="历史文化">历史文化</option>
+                                <option value="自然风光">自然风光</option>
+                                <option value="美食探索">美食探索</option>
+                                <option value="亲子游">亲子游</option>
+                                <option value="蜜月游">蜜月游</option>
+                                <option value="摄影之旅">摄影之旅</option>
+                                <option value="购物血拼">购物血拼</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="travelers">适合人群</label>
+                        <select id="travelers">
+                            <option value="">请选择</option>
+                            <option value="情侣">情侣</option>
+                            <option value="朋友">朋友</option>
+                            <option value="家庭">家庭</option>
+                            <option value="独自旅行">独自旅行</option>
+                        </select>
+                    </div>
+                </div>
+                
+
+                
+                <!-- 生成按钮 -->
+                <button class="generate-btn" onclick="generateStrategy()">
+                    <i class="fa fa-magic"></i> 生成攻略
+                </button>
+            </div>
+            
+            <!-- 输出区域 -->
+            <div class="output-section">
+                <div class="output-header">攻略预览</div>
+                
+                <!-- 加载状态 -->
+                <div class="loading" id="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>正在生成攻略，请稍候...</span>
+                </div>
+                
+                <!-- 输出内容 -->
+                <div class="output-content" id="outputContent">
+                    <p style="color: #666; text-align: center; margin-top: 100px;">
+                        <i class="fa fa-lightbulb-o" style="font-size: 48px; margin-bottom: 20px; display: block; color: #ffc107;"></i>
+                        输入您的旅游需求，点击"生成攻略"按钮，AI将为您生成个性化旅游攻略
+                    </p>
+                </div>
+                
+                <!-- 输出操作按钮 -->
+                <div class="output-actions">
+                    <button class="btn btn-secondary" onclick="resetOutput()">
+                        <i class="fa fa-refresh"></i> 重新生成
+                    </button>
+                    <button class="btn" onclick="shareStrategy()">
+                        <i class="fa fa-share-alt"></i> 分享攻略
+                    </button>
+                    <button class="btn btn-success" onclick="toggleFavorite()" id="favoriteBtn">
+                        <i class="fa fa-heart-o"></i> 收藏
+                    </button>
+                </div>
+                
+                <!-- 分享面板 -->
+                <div id="share-panel" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 10000; min-width: 400px; text-align: center;">
+                    <h3 style="margin-top: 0; margin-bottom: 40px; font-size: 20px; font-weight: bold; color: #333;">分享到</h3>
+                    <div style="display: flex; justify-content: center; gap: 40px; margin-bottom: 40px;">
+                        <div style="width: 80px; height: 80px; background: #07C160; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; font-weight: bold; cursor: pointer;">
+                            微信
+                        </div>
+                        <div style="width: 80px; height: 80px; background: #E6162D; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; font-weight: bold; cursor: pointer;">
+                            微博
+                        </div>
+                        <div style="width: 80px; height: 80px; background: #1DA1F2; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; font-weight: bold; cursor: pointer;">
+                            复制链接
+                        </div>
+                        <div style="width: 80px; height: 80px; background: #12B7F5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; font-weight: bold; cursor: pointer;">
+                            QQ
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <button onclick="closeSharePanel()" style="width: 120px; padding: 12px; background: #f0f0f0; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; color: #666;">
+                            关闭
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 遮罩层 -->
+                <div id="share-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999;"></div>
+            </div>
+        </div>
+        
+        <!-- 示例展示 -->
+        <div class="example-section" style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin-bottom: 30px;">
+            <h3>示例需求</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-top: 20px;">
+                <div style="padding: 15px; background-color: #f8f9fa; border-radius: 4px; cursor: pointer; transition: all 0.3s;" onclick="useExample('我想在北京玩3天，喜欢历史文化，预算2000元，和朋友一起去')">
+                    <strong>示例1：</strong>我想在北京玩3天，喜欢历史文化，预算2000元，和朋友一起去
+                </div>
+                <div style="padding: 15px; background-color: #f8f9fa; border-radius: 4px; cursor: pointer; transition: all 0.3s;" onclick="useExample('我计划去云南大理和丽江旅游，行程7天，喜欢自然风光和美食，预算5000元，情侣出行')">
+                    <strong>示例2：</strong>我计划去云南大理和丽江旅游，行程7天，喜欢自然风光和美食，预算5000元，情侣出行
+                </div>
+                <div style="padding: 15px; background-color: #f8f9fa; border-radius: 4px; cursor: pointer; transition: all 0.3s;" onclick="useExample('我想带孩子去上海迪士尼玩，行程2天，预算3000元，希望有详细的游玩攻略')">
+                    <strong>示例3：</strong>我想带孩子去上海迪士尼玩，行程2天，预算3000元，希望有详细的游玩攻略
+                </div>
+            </div>
+        </div>
+        
+        <!-- 历史记录 -->
+        <div class="history-section" style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin-bottom: 30px;">
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 20px; font-weight: bold; color: #333; padding-bottom: 10px; border-bottom: 2px solid #ff6b6b;">历史攻略</h3>
+            <div id="historyList" class="card-grid">
+                <!-- 历史记录将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
+    <script>
+        // 切换输入方式
+        document.querySelectorAll('.input-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有标签的active类
+                document.querySelectorAll('.input-tab').forEach(t => t.classList.remove('active'));
+                // 为当前点击的标签添加active类
+                this.classList.add('active');
+                
+                // 显示对应的输入内容
+                const tabType = this.getAttribute('data-tab');
+                if (tabType === 'natural') {
+                    document.querySelector('.natural-language-input').style.display = 'block';
+                    document.querySelector('.form-input').style.display = 'none';
+                    // 显示示例需求
+                    document.querySelector('.example-section').style.display = 'block';
+                } else {
+                    document.querySelector('.natural-language-input').style.display = 'none';
+                    document.querySelector('.form-input').style.display = 'block';
+                    // 隐藏示例需求
+                    document.querySelector('.example-section').style.display = 'none';
+                }
+            });
+        });
+        
+
+        
+        // 生成攻略功能
+        function generateStrategy() {
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('outputContent').style.display = 'none';
+            
+            // 获取用户输入
+            let userInput;
+            if (document.querySelector('.input-tab.active').getAttribute('data-tab') === 'natural') {
+                userInput = document.getElementById('naturalInput').value;
+            } else {
+                // 从表单获取数据
+                const destination = document.getElementById('destination').value;
+                const days = document.getElementById('days').value;
+                const budget = document.getElementById('budget').value;
+                const people = document.getElementById('people').value;
+                const travelType = document.getElementById('travelType').value;
+                const travelTheme = document.getElementById('travelTheme').value;
+                const travelers = document.getElementById('travelers').value;
+                
+                // 构建自然语言输入
+                userInput = '';
+                if (destination) userInput += `我想在${destination}玩`;
+                else userInput += `我想出去旅游`;
+                
+                if (days) userInput += `${days}天，`;
+                else userInput += `，`;
+                
+                if (budget) userInput += `预算${budget}，`;
+                if (people) userInput += `出行人数${people}人，`;
+                if (travelType) userInput += `出行方式${travelType}，`;
+                if (travelTheme) userInput += `旅行主题${travelTheme}，`;
+                if (travelers) userInput += `适合${travelers}，`;
+                
+                // 确保输入有完整的句子结构
+                userInput = userInput.replace(/，$/, '。');
+                if (userInput.endsWith('，')) {
+                    userInput = userInput.slice(0, -1) + '。';
+                }
+            }
+            
+            // 确保用户输入不为空
+            if (!userInput || userInput.trim() === '') {
+                alert('请输入旅游需求');
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('outputContent').style.display = 'block';
+                return;
+            }
+            
+            // 调试信息
+            console.log('用户输入:', userInput);
+            
+            // 构建消息
+            const messages = [
+                {
+                    role: 'system',
+                    content: `你是一位专业的旅游规划师，擅长根据用户需求生成个性化的旅游攻略。
+
+# 任务
+基于用户的旅游需求，生成一份详细、实用、个性化的旅游攻略。
+
+# 执行步骤
+1. 分析用户需求，提取关键信息（目的地、天数、预算、偏好等）
+2. 收集相关的旅游信息（景点、酒店、餐饮、交通等）
+3. 规划合理的行程安排，优化景点顺序和交通路线
+4. 生成结构化的旅游攻略
+
+# 输出格式
+## 封面
+- 攻略标题：{目的地}{天数}日游攻略
+- 主题：{主题}
+- 天数：{天数}天
+- 预算：{预算}
+
+## 行程概览
+| 日期 | 主要行程 |
+|------|----------|
+| 第1天 | {行程1} |
+| 第2天 | {行程2} |
+| ...  | ...      |
+
+## 每日详细行程
+### 第1天
+#### 上午
+- 景点：{景点1}
+  - 简介：{简介1}
+  - 开放时间：{时间1}
+  - 门票：{价格1}
+- 交通：{交通方式1}，预计时间{时间}，费用{费用}
+
+#### 午餐
+- 餐厅：{餐厅1}
+  - 菜系：{菜系1}
+  - 特色菜品：{菜品1}
+  - 人均：{价格1}
+
+...
+
+# 要求
+1. 内容详细：包含景点介绍、交通指南、餐饮推荐、住宿安排
+2. 个性化：符合用户的偏好和预算
+3. 实用性：提供详细的时间安排和费用估算
+4. 语言生动：使用流畅、吸引人的语言
+5. 信息准确：确保景点开放时间、价格等信息的准确性`
+                },
+                {
+                    role: 'user',
+                    content: userInput
+                }
+            ];
+            
+            // 调用后端API
+            fetch('/api/ai/generate-strategy', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ messages: messages })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载状态
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('outputContent').style.display = 'block';
+                
+                // 调试信息
+                console.log('API响应:', data);
+                
+                // 处理API响应
+                if (data.choices && data.choices.length > 0) {
+                    console.log('生成的攻略:', data.choices[0].message.content);
+                    const outputContent = document.getElementById('outputContent');
+                    // 解析Markdown格式
+                    const htmlContent = markdownToHtml(data.choices[0].message.content);
+                    outputContent.innerHTML = htmlContent;
+                } else {
+                    console.error('API响应错误:', data);
+                    document.getElementById('outputContent').innerHTML = `
+                        <div style="color: #ff6b6b; text-align: center; margin-top: 100px;">
+                            <i class="fa fa-exclamation-circle" style="font-size: 48px; margin-bottom: 20px; display: block;"></i>
+                            生成攻略失败，请稍后重试
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('API调用失败:', error);
+                // 隐藏加载状态
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('outputContent').style.display = 'block';
+                
+                // 显示错误信息
+                document.getElementById('outputContent').innerHTML = `
+                    <div style="color: #ff6b6b; text-align: center; margin-top: 100px;">
+                        <i class="fa fa-exclamation-circle" style="font-size: 48px; margin-bottom: 20px; display: block;"></i>
+                        生成攻略失败，请稍后重试
+                    </div>
+                `;
+            });
+        }
+        
+        // 使用示例需求
+        function useExample(exampleText) {
+            // 切换到自然语言输入
+            document.querySelectorAll('.input-tab')[0].click();
+            // 填充示例文本
+            document.getElementById('naturalInput').value = exampleText;
+        }
+        
+        // Markdown解析函数
+        function markdownToHtml(markdown) {
+            // 处理标题
+            markdown = markdown.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            markdown = markdown.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            markdown = markdown.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            
+            // 处理粗体
+            markdown = markdown.replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>');
+            
+            // 处理斜体
+            markdown = markdown.replace(/\*(.*)\*/gim, '<em>$1</em>');
+            
+            // 处理列表
+            markdown = markdown.replace(/^\- (.*$)/gim, '<li>$1</li>');
+            markdown = markdown.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+            
+            // 处理表格
+            if (markdown.includes('|')) {
+                const lines = markdown.split('\n');
+                let inTable = false;
+                let tableHtml = '';
+                let newMarkdown = '';
+                
+                for (const line of lines) {
+                    if (line.includes('|') && (line.includes('---') || line.includes('==='))) {
+                        inTable = true;
+                        tableHtml += '<table class="table table-bordered"><thead><tr>';
+                        // 处理表头
+                        const headerLine = lines[lines.indexOf(line) - 1];
+                        const headers = headerLine.split('|').filter(h => h.trim() !== '');
+                        for (const header of headers) {
+                            tableHtml += `<th>${header.trim()}</th>`;
+                        }
+                        tableHtml += '</tr></thead><tbody>';
+                    } else if (inTable && line.includes('|')) {
+                        const cells = line.split('|').filter(c => c.trim() !== '');
+                        if (cells.length > 0) {
+                            tableHtml += '<tr>';
+                            for (const cell of cells) {
+                                tableHtml += `<td>${cell.trim()}</td>`;
+                            }
+                            tableHtml += '</tr>';
+                        }
+                    } else if (inTable && !line.includes('|')) {
+                        inTable = false;
+                        tableHtml += '</tbody></table>';
+                        newMarkdown += tableHtml + '<br>';
+                    } else if (!inTable) {
+                        newMarkdown += line + '<br>';
+                    }
+                }
+                
+                if (inTable) {
+                    tableHtml += '</tbody></table>';
+                    newMarkdown += tableHtml;
+                }
+                
+                markdown = newMarkdown;
+            }
+            
+            // 处理换行
+            markdown = markdown.replace(/\n/gim, '<br>');
+            
+            return markdown;
+        }
+
+        // 重置输出
+        function resetOutput() {
+            document.getElementById('outputContent').innerHTML = `
+                <p style="color: #666; text-align: center; margin-top: 100px;">
+                    <i class="fa fa-lightbulb-o" style="font-size: 48px; margin-bottom: 20px; display: block; color: #ffc107;"></i>
+                    输入您的旅游需求，点击"生成攻略"按钮，AI将为您生成个性化旅游攻略
+                </p>
+            `;
+        }
+        
+        // 分享攻略
+        function shareStrategy() {
+            document.getElementById('share-panel').style.display = 'block';
+            document.getElementById('share-overlay').style.display = 'block';
+        }
+        
+        // 关闭分享面板
+        function closeSharePanel() {
+            document.getElementById('share-panel').style.display = 'none';
+            document.getElementById('share-overlay').style.display = 'none';
+        }
+        
+        // 存储当前生成的攻略信息
+        let currentStrategy = {
+            input: '',
+            content: ''
+        };
+        
+        // 生成攻略功能 - 更新为存储当前攻略信息
+        function generateStrategy() {
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('outputContent').style.display = 'none';
+            
+            // 获取用户输入
+            let userInput;
+            if (document.querySelector('.input-tab.active').getAttribute('data-tab') === 'natural') {
+                userInput = document.getElementById('naturalInput').value;
+            } else {
+                // 从表单获取数据
+                const destination = document.getElementById('destination').value;
+                const days = document.getElementById('days').value;
+                const budget = document.getElementById('budget').value;
+                const people = document.getElementById('people').value;
+                const travelType = document.getElementById('travelType').value;
+                const travelTheme = document.getElementById('travelTheme').value;
+                const travelers = document.getElementById('travelers').value;
+                
+                // 构建自然语言输入
+                userInput = '';
+                if (destination) userInput += `我想在${destination}玩`;
+                else userInput += `我想出去旅游`;
+                
+                if (days) userInput += `${days}天，`;
+                else userInput += `，`;
+                
+                if (budget) userInput += `预算${budget}，`;
+                if (people) userInput += `出行人数${people}人，`;
+                if (travelType) userInput += `出行方式${travelType}，`;
+                if (travelTheme) userInput += `旅行主题${travelTheme}，`;
+                if (travelers) userInput += `适合${travelers}，`;
+                
+                // 确保输入有完整的句子结构
+                userInput = userInput.replace(/，$/, '。');
+                if (userInput.endsWith('，')) {
+                    userInput = userInput.slice(0, -1) + '。';
+                }
+            }
+            
+            // 确保用户输入不为空
+            if (!userInput || userInput.trim() === '') {
+                alert('请输入旅游需求');
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('outputContent').style.display = 'block';
+                return;
+            }
+            
+            // 调试信息
+            console.log('用户输入:', userInput);
+            
+            // 构建消息
+            const messages = [
+                {
+                    role: 'system',
+                    content: `你是一位专业的旅游规划师，擅长根据用户需求生成个性化的旅游攻略。
+
+# 任务
+基于用户的旅游需求，生成一份详细、实用、个性化的旅游攻略。
+
+# 执行步骤
+1. 分析用户需求，提取关键信息（目的地、天数、预算、偏好等）
+2. 收集相关的旅游信息（景点、酒店、餐饮、交通等）
+3. 规划合理的行程安排，优化景点顺序和交通路线
+4. 生成结构化的旅游攻略
+
+# 输出格式
+## 封面
+- 攻略标题：{目的地}{天数}日游攻略
+- 主题：{主题}
+- 天数：{天数}天
+- 预算：{预算}
+
+## 行程概览
+| 日期 | 主要行程 |
+|------|----------|
+| 第1天 | {行程1} |
+| 第2天 | {行程2} |
+| ...  | ...      |
+
+## 每日详细行程
+### 第1天
+#### 上午
+- 景点：{景点1}
+  - 简介：{简介1}
+  - 开放时间：{时间1}
+  - 门票：{价格1}
+- 交通：{交通方式1}，预计时间{时间}，费用{费用}
+
+#### 午餐
+- 餐厅：{餐厅1}
+  - 菜系：{菜系1}
+  - 特色菜品：{菜品1}
+  - 人均：{价格1}
+
+...
+
+# 要求
+1. 内容详细：包含景点介绍、交通指南、餐饮推荐、住宿安排
+2. 个性化：符合用户的偏好和预算
+3. 实用性：提供详细的时间安排和费用估算
+4. 语言生动：使用流畅、吸引人的语言
+5. 信息准确：确保景点开放时间、价格等信息的准确性`
+                },
+                {
+                    role: 'user',
+                    content: userInput
+                }
+            ];
+            
+            // 调用后端API
+            fetch('/api/ai/generate-strategy', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ messages: messages })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载状态
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('outputContent').style.display = 'block';
+                
+                // 调试信息
+                console.log('API响应:', data);
+                
+                // 处理API响应
+                if (data.choices && data.choices.length > 0) {
+                    console.log('生成的攻略:', data.choices[0].message.content);
+                    const outputContent = document.getElementById('outputContent');
+                    // 解析Markdown格式
+                    const htmlContent = markdownToHtml(data.choices[0].message.content);
+                    outputContent.innerHTML = htmlContent;
+                    
+                    // 存储当前攻略信息
+                    currentStrategy = {
+                        input: userInput,
+                        content: data.choices[0].message.content,
+                        htmlContent: htmlContent,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    // 保存到历史记录
+                    saveToHistory(userInput, data.choices[0].message.content);
+                    // 更新历史记录显示
+                    updateHistoryDisplay();
+                    
+                    // 检查是否已收藏
+                    checkFavoriteStatus();
+                } else {
+                    console.error('API响应错误:', data);
+                    document.getElementById('outputContent').innerHTML = `
+                        <div style="color: #ff6b6b; text-align: center; margin-top: 100px;">
+                            <i class="fa fa-exclamation-circle" style="font-size: 48px; margin-bottom: 20px; display: block;"></i>
+                            生成攻略失败，请稍后重试
+                        </div>
+                    `;
+                    // 清空当前攻略信息
+                    currentStrategy = { input: '', content: '' };
+                }
+            })
+            .catch(error => {
+                console.error('API调用失败:', error);
+                // 隐藏加载状态
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('outputContent').style.display = 'block';
+                
+                // 显示错误信息
+                document.getElementById('outputContent').innerHTML = `
+                    <div style="color: #ff6b6b; text-align: center; margin-top: 100px;">
+                        <i class="fa fa-exclamation-circle" style="font-size: 48px; margin-bottom: 20px; display: block;"></i>
+                        生成攻略失败，请稍后重试
+                    </div>
+                `;
+                // 清空当前攻略信息
+                currentStrategy = { input: '', content: '' };
+            });
+        }
+        
+        // 收藏功能
+        function toggleFavorite() {
+            if (!currentStrategy.content) {
+                alert('请先生成攻略再收藏');
+                return;
+            }
+            
+            // 获取收藏列表
+            let favorites = JSON.parse(localStorage.getItem('strategyFavorites') || '[]');
+            
+            // 检查是否已收藏
+            const existingIndex = favorites.findIndex(item => 
+                item.input === currentStrategy.input && 
+                item.content === currentStrategy.content
+            );
+            
+            if (existingIndex > -1) {
+                // 取消收藏
+                favorites.splice(existingIndex, 1);
+                localStorage.setItem('strategyFavorites', JSON.stringify(favorites));
+                document.getElementById('favoriteBtn').innerHTML = '<i class="fa fa-heart-o"></i> 收藏';
+                alert('已取消收藏');
+            } else {
+                // 添加收藏
+                const favoriteItem = {
+                    id: Date.now().toString(),
+                    input: currentStrategy.input,
+                    content: currentStrategy.content,
+                    htmlContent: currentStrategy.htmlContent,
+                    timestamp: currentStrategy.timestamp
+                };
+                favorites.push(favoriteItem);
+                localStorage.setItem('strategyFavorites', JSON.stringify(favorites));
+                document.getElementById('favoriteBtn').innerHTML = '<i class="fa fa-heart"></i> 已收藏';
+                alert('收藏成功');
+                
+                // 调试信息
+                console.log('收藏成功，当前收藏数量:', favorites.length);
+                console.log('收藏内容:', favoriteItem);
+            }
+        }
+        
+        // 检查收藏状态
+        function checkFavoriteStatus() {
+            if (!currentStrategy.content) return;
+            
+            const favorites = JSON.parse(localStorage.getItem('strategyFavorites') || '[]');
+            const isFavorited = favorites.some(item => 
+                item.input === currentStrategy.input && 
+                item.content === currentStrategy.content
+            );
+            
+            if (isFavorited) {
+                document.getElementById('favoriteBtn').innerHTML = '<i class="fa fa-heart"></i> 已收藏';
+            } else {
+                document.getElementById('favoriteBtn').innerHTML = '<i class="fa fa-heart-o"></i> 收藏';
+            }
+        }
+        
+        // 保存到历史记录
+        function saveToHistory(input, content) {
+            let history = JSON.parse(localStorage.getItem('strategyHistory') || '[]');
+            history.unshift({ input, content, timestamp: new Date().toISOString() });
+            // 只保存最近10条记录
+            if (history.length > 10) {
+                history = history.slice(0, 10);
+            }
+            localStorage.setItem('strategyHistory', JSON.stringify(history));
+        }
+        
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            const history = JSON.parse(localStorage.getItem('strategyHistory') || '[]');
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            if (history.length === 0) {
+                historyList.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: #666;">
+                        <i class="fa fa-history" style="font-size: 48px; margin-bottom: 20px; display: block; color: #ffc107;"></i>
+                        暂无历史攻略记录
+                    </div>
+                `;
+                return;
+            }
+            
+            history.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.width = '300px';
+                card.onclick = function() {
+                    // 显示历史攻略内容
+                    const outputContent = document.getElementById('outputContent');
+                    const htmlContent = markdownToHtml(item.content);
+                    outputContent.innerHTML = htmlContent;
+                    
+                    // 存储当前攻略信息
+                    currentStrategy = {
+                        input: item.input,
+                        content: item.content,
+                        htmlContent: htmlContent,
+                        timestamp: item.timestamp
+                    };
+                    
+                    // 检查是否已收藏
+                    checkFavoriteStatus();
+                };
+                
+                let contentPreview = item.content || '暂无内容';
+                if (contentPreview.length > 100) {
+                    contentPreview = contentPreview.substring(0, 100) + '...';
+                }
+                
+                card.innerHTML = `
+                    <div class="card-body">
+                        <h3 class="card-title">${item.input.substring(0, 30)}${item.input.length > 30 ? '...' : ''}</h3>
+                        <p class="card-text">${contentPreview}</p>
+                        <div class="card-meta">
+                            <span>${new Date(item.timestamp).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `;
+                
+                historyList.appendChild(card);
+            });
+        }
+        
+        // 页面加载完成后执行
+        window.onload = function() {
+            // 更新历史记录显示
+            updateHistoryDisplay();
+            
+            // 首先检查localStorage中是否有临时存储的攻略信息
+            const tempStrategy = localStorage.getItem('tempStrategy');
+            if (tempStrategy) {
+                const strategy = JSON.parse(tempStrategy);
+                // 显示攻略内容
+                const outputContent = document.getElementById('outputContent');
+                const htmlContent = markdownToHtml(strategy.content);
+                outputContent.innerHTML = htmlContent;
+                
+                // 存储当前攻略信息
+                currentStrategy = {
+                    input: strategy.input,
+                    content: strategy.content,
+                    htmlContent: htmlContent,
+                    timestamp: strategy.timestamp
+                };
+                
+                // 检查是否已收藏
+                checkFavoriteStatus();
+                
+                // 清除临时存储
+                localStorage.removeItem('tempStrategy');
+            } else {
+                // 从URL获取参数，显示收藏的攻略
+                const urlParams = new URLSearchParams(window.location.search);
+                const input = urlParams.get('input');
+                const content = urlParams.get('content');
+                
+                if (input && content) {
+                    // 显示收藏的攻略内容
+                    const outputContent = document.getElementById('outputContent');
+                    const htmlContent = markdownToHtml(decodeURIComponent(content));
+                    outputContent.innerHTML = htmlContent;
+                    
+                    // 存储当前攻略信息
+                    currentStrategy = {
+                        input: decodeURIComponent(input),
+                        content: decodeURIComponent(content),
+                        htmlContent: htmlContent,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    // 检查是否已收藏
+                    checkFavoriteStatus();
+                }
+            }
+        };
+    </script>
+</body>
+</html>

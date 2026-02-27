@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.sql.mapper.UserPreferenceMapper">
+    <insert id="insertUserPreference">
+        INSERT INTO `user_preferences` (`username`, `preferred_cities`, `preferred_categories`, `preferred_themes`, `travel_style`, `accommodation_preference`, `created_at`, `updated_at`)
+        VALUES (#{username}, #{preferredCities}, #{preferredCategories}, #{preferredThemes}, #{travelStyle}, #{accommodationPreference}, NOW(), NOW())
+    </insert>
+
+    <update id="updateUserPreference">
+        UPDATE `user_preferences`
+        SET `preferred_cities` = #{preferredCities},
+            `preferred_categories` = #{preferredCategories},
+            `preferred_themes` = #{preferredThemes},
+            `travel_style` = #{travelStyle},
+            `accommodation_preference` = #{accommodationPreference},
+            `updated_at` = NOW()
+        WHERE `username` = #{username}
+    </update>
+
+    <select id="getUserPreferenceByUsername" resultType="map">
+        SELECT `id`, `username`, `preferred_cities`, `preferred_categories`, `preferred_themes`, `travel_style`, `accommodation_preference`, `created_at`, `updated_at`
+        FROM `user_preferences`
+        WHERE `username` = #{username}
+    </select>
+
+    <delete id="deleteUserPreference">
+        DELETE FROM `user_preferences`
+        WHERE `username` = #{username}
+    </delete>
+</mapper>

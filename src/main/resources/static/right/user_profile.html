@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人资料 - 旅游攻略推荐系统</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+        .profile-header {
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .profile-header h2 {
+            font-size: 24px;
+            color: #343a40;
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .form-control {
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            padding: 10px 12px;
+        }
+        .btn-primary {
+            background-color: #ff6b6b;
+            border-color: #ff6b6b;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            background-color: #ff5252;
+            border-color: #ff5252;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .message.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-header">
+            <h2>个人资料</h2>
+        </div>
+        
+        <form id="profileForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" class="form-control" id="username" name="username" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="请输入邮箱">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">手机号</label>
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="请输入手机号">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">保存修改</button>
+            
+            <div id="message" class="message" style="display: none;"></div>
+        </form>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 获取当前登录用户
+            const username = localStorage.getItem('username');
+            if (!username) {
+                window.parent.location.href = '../login.html';
+                return;
+            }
+            
+            // 加载用户信息
+            loadUserInfo(username);
+            
+            // 表单提交
+            $('#profileForm').submit(function(e) {
+                e.preventDefault();
+                updateUserInfo();
+            });
+        });
+        
+        // 加载用户信息
+        function loadUserInfo(username) {
+            $.ajax({
+                url: '../user/info',
+                type: 'GET',
+                data: { username: username },
+                success: function(data) {
+                    if (data) {
+                        $('#username').val(data.username);
+                        $('#email').val(data.email);
+                        $('#phone').val(data.phone);
+                    }
+                },
+                error: function() {
+                    showMessage('加载用户信息失败', 'error');
+                }
+            });
+        }
+        
+        // 更新用户信息
+        function updateUserInfo() {
+            const username = localStorage.getItem('username');
+            const email = $('#email').val();
+            const phone = $('#phone').val();
+            
+            $.ajax({
+                url: '../user/update',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ username, email, phone }),
+                success: function(result) {
+                    if (result === 'success') {
+                        showMessage('个人资料更新成功', 'success');
+                    } else {
+                        showMessage('更新失败，请稍后重试', 'error');
+                    }
+                },
+                error: function() {
+                    showMessage('更新失败，网络错误', 'error');
+                }
+            });
+        }
+        
+        // 显示消息
+        function showMessage(text, type) {
+            const messageDiv = $('#message');
+            messageDiv.text(text);
+            messageDiv.removeClass('success error');
+            messageDiv.addClass(type);
+            messageDiv.show();
+            
+            // 3秒后自动隐藏
+            setTimeout(function() {
+                messageDiv.hide();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

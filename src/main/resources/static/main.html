@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        iframe {
+            border: none;
+        }
+        /* 顶部导航样式 */
+        .top-nav {
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1001;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        .nav-menu li {
+            margin: 0 15px;
+            position: relative;
+        }
+        .nav-menu > li {
+            float: left;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 10px 0;
+            display: block;
+        }
+        .nav-menu > li > a {
+            padding: 15px 0;
+        }
+        .nav-menu a:hover {
+            color: #ff6b6b;
+        }
+        /* 下拉菜单样式 */
+        .nav-menu .dropdown {
+            position: relative;
+        }
+        .nav-menu .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: white;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            min-width: 150px;
+            z-index: 1000;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .nav-menu .dropdown-content a {
+            padding: 12px 16px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            text-align: left;
+        }
+        .nav-menu .dropdown-content a:hover {
+            background-color: #f5f5f5;
+            color: #ff6b6b;
+        }
+        .nav-menu .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        .left-section {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        .center-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 50px;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .search-box input {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 25px 0 0 25px;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+            background-color: transparent;
+        }
+        .search-box button {
+            padding: 10px 20px;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 2px;
+        }
+        .search-box button:hover {
+            background-color: #ff5252;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(255, 107, 107, 0.2);
+        }
+        .right-section {
+            display: flex;
+            align-items: center;
+        }
+        .user-area {
+            display: flex;
+            align-items: center;
+        }
+        .user-area a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #333;
+        }
+        .btn-primary {
+            background-color: #ff6b6b;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            color: white;
+            text-decoration: none;
+        }
+        /* 内容区域样式 */
+        #right {
+            height: calc(100vh - 70px);
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="left-section">
+            <div class="logo">旅游攻略</div>
+            <ul class="nav-menu">
+                <li><a href="main.html" target="_self">首页</a></li>
+                <li class="dropdown">
+                    <a href="#">景点</a>
+                    <div class="dropdown-content">
+                        <a href="right/spots.html" target="right">景点列表</a>
+                    </div>
+                </li>
+                <li class="dropdown">
+                    <a href="#">攻略</a>
+                    <div class="dropdown-content">
+                        <a href="right/strategies.html" target="right">攻略列表</a>
+                        <a href="right/user_strategies.html" target="right">我的攻略</a>
+                        <a href="right/strategy_publish.html" target="right">发布攻略</a>
+                    </div>
+                </li>
+                <li class="dropdown">
+                    <a href="">行程</a>
+                    <div class="dropdown-content">
+                        <a href="right/itinerary_list.html" target="right">我的行程</a>
+                        <a href="right/itinerary_plan.html" target="right">行程规划</a>
+                    </div>
+                </li>
+                <li class="dropdown">
+                    <a href="#">AI工具</a>
+                    <div class="dropdown-content">
+                        <a href="right/ai_strategy.html" target="right">智能攻略生成</a>
+                        <a href="right/travel_qa.html" target="right">旅游问答</a>
+                    </div>
+                </li>
+                <li class="dropdown">
+                    <a href="#">酒店</a>
+                    <div class="dropdown-content">
+                        <a href="right/hotels.html" target="right">酒店列表</a>
+                    </div>
+                </li>
+                <li class="dropdown">
+                    <a href="#">个人中心</a>
+                    <div class="dropdown-content">
+                        <a href="right/user_profile.html" target="right">个人资料</a>
+                        <a href="right/user_collections.html" target="right">我的收藏</a>
+                        <a href="right/user_preferences.html" target="right">偏好设置</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <div class="center-section">
+            <div class="search-box">
+                <input type="text" placeholder="搜索景点、攻略、行程...">
+                <button>搜索</button>
+            </div>
+        </div>
+        <div class="right-section">
+            <div class="user-area">
+                <a href="login.html" class="btn-primary">登录/注册</a>
+            </div>
+        </div>
+    </div>
+    <!-- 内容区域 -->
+    <iframe id="right" src="right/index.html" name="right" frameborder="0" title="右侧内容展示区域"></iframe>
+
+    <script>
+        // 页面加载时检查登录状态
+        window.addEventListener('load', function() {
+            // 从localStorage获取登录用户信息
+            const username = localStorage.getItem('username');
+            
+            if (username) {
+                // 如果已登录，修改导航栏显示
+                const userArea = document.querySelector('.user-area');
+                userArea.innerHTML = `
+                    <span style="margin-right: 15px; color: #333;">欢迎您 用户：${username}</span>
+                    <a href="#" class="btn-primary" id="logoutBtn">退出登录</a>
+                `;
+                
+                // 添加退出登录事件监听
+                document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // 清除localStorage中的用户信息
+                    localStorage.removeItem('username');
+                    // 跳转到index.html
+                    window.location.href = 'index.html';
+                });
+            }
+        });
+        
+        // 搜索功能
+        document.querySelector('.search-box button').addEventListener('click', function() {
+            const keyword = document.querySelector('.search-box input').value.trim();
+            if (keyword) {
+                // 跳转到搜索结果页面，并传递关键字参数
+                window.open('right/search_results.html?keyword=' + encodeURIComponent(keyword), 'right');
+            }
+        });
+        
+        // 回车键搜索
+        document.querySelector('.search-box input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const keyword = this.value.trim();
+                if (keyword) {
+                    window.open('right/search_results.html?keyword=' + encodeURIComponent(keyword), 'right');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

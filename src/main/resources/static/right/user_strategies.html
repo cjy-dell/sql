@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的攻略 - 旅游攻略推荐系统</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .strategies-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .page-header {
+            margin-bottom: 25px;
+        }
+        .page-header h2 {
+            font-size: 24px;
+            color: #343a40;
+            margin: 0 0 20px 0;
+        }
+        .filter-buttons {
+            margin-bottom: 20px;
+        }
+        .filter-buttons button {
+            margin-right: 10px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .filter-buttons button.active {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        .filter-buttons button:not(.active) {
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .filter-buttons button:hover {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        .strategy-item {
+            background-color: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .strategy-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .strategy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .strategy-header h3 {
+            font-size: 20px;
+            margin: 0;
+            color: #343a40;
+        }
+        .strategy-status {
+            background-color: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .strategy-meta {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .strategy-meta span {
+            margin-right: 20px;
+        }
+        .strategy-content {
+            margin-bottom: 15px;
+        }
+        .strategy-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-primary {
+            background-color: #ff6b6b;
+            border-color: #ff6b6b;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        .btn-primary:hover {
+            background-color: #ff5252;
+            border-color: #ff5252;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="strategies-container">
+        <div class="page-header">
+            <h2>我的攻略</h2>
+            <div class="filter-buttons">
+                <button class="active">全部攻略</button>
+                <button>草稿</button>
+                <button>已发布</button>
+                <a href="strategy_publish.html" target="right" class="btn btn-primary">发布新攻略</a>
+            </div>
+        </div>
+        
+        <!-- 示例攻略项目 -->
+        <div class="strategy-item">
+            <div class="strategy-header">
+                <h3>海南三亚蜈支洲岛海岛休闲之旅</h3>
+                <span class="strategy-status">已发布</span>
+            </div>
+            <div class="strategy-meta">
+                <span>目的地：海南三亚蜈支洲岛</span>
+                <span>浏览量：141</span>
+                <span>评论数：0</span>
+                <span>点赞数：526</span>
+            </div>
+            <div class="strategy-content">
+                在蜈支洲岛，我仿佛找到了心中的那片海。这里的海水、沙滩、阳光，还有那些不经意间的小确幸，都让我感受到了大海的魅力和热带风情的浪漫。站在情人桥上，看着远处的海平面，感觉所有的烦恼都烟消云散了。
+            </div>
+            <div class="strategy-actions">
+                <a href="strategy_detail.html?id=1" target="right" class="btn btn-primary">查看详情</a>
+                <a href="strategy_publish.html?id=1" target="right" class="btn btn-secondary">编辑</a>
+                <button class="btn btn-danger">删除</button>
+            </div>
+        </div>
+        
+        <div class="strategy-item">
+            <div class="strategy-header">
+                <h3>三亚天涯海角特色之旅</h3>
+                <span class="strategy-status">已发布</span>
+            </div>
+            <div class="strategy-meta">
+                <span>目的地：三亚市天涯海角</span>
+                <span>浏览量：642</span>
+                <span>评论数：0</span>
+                <span>点赞数：459</span>
+            </div>
+            <div class="strategy-content">
+                三亚之旅让我感受到了大海的壮丽与温柔，天涯海角的美景更是让我心旷神怡。在那里，我暂时忘却了生活的烦恼，完全沉浸在大自然的怀抱中。
+            </div>
+            <div class="strategy-actions">
+                <a href="strategy_detail.html?id=2" target="right" class="btn btn-primary">查看详情</a>
+                <a href="strategy_publish.html?id=2" target="right" class="btn btn-secondary">编辑</a>
+                <button class="btn btn-danger">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 获取当前登录用户
+            const username = localStorage.getItem('username');
+            if (!username) {
+                window.parent.location.href = '../login.html';
+                return;
+            }
+            
+            // 加载用户的攻略列表
+            loadUserStrategies(username);
+            
+            // 过滤按钮点击事件
+            $('.filter-buttons button').click(function() {
+                // 移除所有按钮的active类
+                $('.filter-buttons button').removeClass('active');
+                // 添加当前按钮的active类
+                $(this).addClass('active');
+                // 加载过滤后的攻略列表
+                const status = $(this).text().replace('全部攻略', 'all').replace('草稿', 'draft').replace('已发布', 'published');
+                loadUserStrategies(username, status);
+            });
+        });
+        
+        // 加载用户的攻略列表
+        function loadUserStrategies(username, status = 'all') {
+            // 显示加载状态
+            $('.strategies-container').append('<div class="loading">加载中...</div>');
+            
+            // 调用后端API获取攻略列表
+            $.ajax({
+                url: 'http://localhost:8080/api/strategies/user',
+                type: 'GET',
+                data: { username: username, status: status },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        renderStrategies(response.data);
+                    } else {
+                        renderEmptyState();
+                    }
+                },
+                error: function(error) {
+                    console.error('获取攻略列表失败:', error);
+                    renderEmptyState();
+                },
+                complete: function() {
+                    // 移除加载状态
+                    $('.loading').remove();
+                }
+            });
+        }
+        
+        // 渲染攻略列表
+        function renderStrategies(strategies) {
+            const container = $('.strategies-container');
+            // 清空容器
+            container.find('.strategy-item').remove();
+            container.find('.empty-state').remove();
+            
+            if (strategies.length === 0) {
+                renderEmptyState();
+                return;
+            }
+            
+            // 渲染攻略项
+            strategies.forEach(strategy => {
+                const strategyItem = `
+                    <div class="strategy-item">
+                        <div class="strategy-header">
+                            <h3>${strategy.theme}</h3>
+                            <span class="strategy-status">${strategy.status === 'published' ? '已发布' : '草稿'}</span>
+                        </div>
+                        <div class="strategy-meta">
+                            <span>目的地：${strategy.destination}</span>
+                            <span>浏览量：${strategy.views || 0}</span>
+                            <span>评论数：${strategy.comment_count || 0}</span>
+                            <span>点赞数：${strategy.likes || 0}</span>
+                        </div>
+                        <div class="strategy-content">
+                            ${strategy.experience}
+                        </div>
+                        <div class="strategy-actions">
+                            <a href="strategy_detail.html?id=${strategy.id}" target="right" class="btn btn-primary">查看详情</a>
+                            <a href="strategy_publish.html?id=${strategy.id}" target="right" class="btn btn-secondary">编辑</a>
+                            <button class="btn btn-danger" onclick="deleteStrategy(${strategy.id})">删除</button>
+                        </div>
+                    </div>
+                `;
+                container.append(strategyItem);
+            });
+        }
+        
+        // 渲染空状态
+        function renderEmptyState() {
+            const container = $('.strategies-container');
+            // 清空容器
+            container.find('.strategy-item').remove();
+            container.find('.empty-state').remove();
+            
+            const emptyState = `
+                <div class="empty-state" style="text-align: center; padding: 80px 20px; background-color: white; border: 1px solid #e9ecef; border-radius: 8px; color: #666;">
+                    <h3 style="font-size: 20px; margin-bottom: 15px; color: #333;">暂无攻略</h3>
+                    <p style="margin-bottom: 0; font-size: 14px; color: #6c757d;">点击"发布新攻略"开始创建您的攻略</p>
+                </div>
+            `;
+            container.append(emptyState);
+        }
+        
+        // 删除攻略
+        function deleteStrategy(id) {
+            if (confirm('确定要删除这篇攻略吗？')) {
+                $.ajax({
+                    url: `http://localhost:8080/api/strategies/${id}`,
+                    type: 'DELETE',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            alert('攻略删除成功！');
+                            // 重新加载攻略列表
+                            const username = localStorage.getItem('username');
+                            loadUserStrategies(username);
+                        } else {
+                            alert('攻略删除失败：' + response.message);
+                        }
+                    },
+                    error: function(error) {
+                        console.error('删除攻略失败:', error);
+                        alert('攻略删除失败，请稍后重试');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

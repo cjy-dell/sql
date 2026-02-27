@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略推荐系统 - 景点列表</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tourism.css">
+    <style>
+        .sort-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .sort-btn {
+            padding: 5px 15px;
+            background-color: #e9ecef;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .sort-btn.active {
+            background-color: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        
+        .spot-price {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .card-text {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.5;
+            height: 3em; /* 2行 * 1.5行高 */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>景点列表</h1>
+        
+        <!-- 筛选条件区 -->
+        <div class="filter-area">
+            <h3>筛选条件</h3>
+            <div class="filter-row">
+                <div class="filter-item">
+                    <label for="region">地区：</label>
+                    <select id="region">
+                        <option value="">全部</option>
+                        <option value="北京">北京</option>
+                        <option value="上海">上海</option>
+                        <option value="杭州">杭州</option>
+                        <option value="成都">成都</option>
+                        <option value="西安">西安</option>
+                        <option value="三亚">三亚</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="heat">热度：</label>
+                    <select id="heat">
+                        <option value="">全部</option>
+                        <option value="highest">热度最高</option>
+                        <option value="lowest">热度最低</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="rating">评分：</label>
+                    <select id="rating">
+                        <option value="">全部</option>
+                        <option value="4.5+">4.5分以上</option>
+                        <option value="4.0+">4.0分以上</option>
+                        <option value="3.5+">3.5分以上</option>
+                        <option value="3.0+">3.0分以上</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <input type="text" id="searchInput" placeholder="搜索景点..." style="padding: 5px; width: 200px; margin-right: 10px;">
+                    <button class="btn" id="searchBtn">搜索</button>
+                </div>
+                
+                <div class="filter-item">
+                    <button class="btn btn-secondary">重置</button>
+                    <button class="btn" id="filterBtn">筛选</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 景点列表区 -->
+        <div class="section">
+            <h2 class="section-title">
+                景点列表
+                <span id="attraction-count" style="font-size: 16px; font-weight: normal; color: #666;">共找到 0 个景点</span>
+            </h2>
+            
+            <div id="loading" style="text-align: center; padding: 50px;">
+                <div class="spinner-border" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <p style="margin-top: 20px;">加载中，请稍候...</p>
+            </div>
+            
+            <div id="card-grid" class="card-grid">
+                <!-- 景点卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 分页控件 -->
+        <div class="pagination">
+            <a href="#">上一页</a>
+            <a href="#" class="active">1</a>
+            <a href="#">2</a>
+            <a href="#">3</a>
+            <a href="#">4</a>
+            <a href="#">5</a>
+            <a href="#">下一页</a>
+            <a href="#">末页</a>
+            <span style="margin-left: 10px; font-size: 14px;">共 4 页，到第 <input type="text" style="width: 40px; padding: 5px; text-align: center;" value="1"> 页</span>
+            <button class="btn" style="margin-left: 10px; padding: 5px 15px;">确定</button>
+        </div>
+    </div>
+    
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 全局变量，存储当前分页信息
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentSortType = 'default';
+        
+        // 筛选按钮点击事件
+        document.getElementById('filterBtn').addEventListener('click', function() {
+            console.log('筛选按钮点击');
+            loadAttractions('default', 1, 50);
+        });
+        
+        // 重置按钮点击事件
+        document.querySelector('.btn.btn-secondary').addEventListener('click', function() {
+            console.log('重置按钮点击');
+            // 重置所有筛选条件
+            document.getElementById('region').value = '';
+            document.getElementById('heat').value = '';
+            document.getElementById('rating').value = '';
+            document.getElementById('searchInput').value = '';
+            // 重新加载数据
+            loadAttractions('default', 1, 50);
+        });
+        
+        // 搜索按钮点击事件
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            console.log('搜索按钮点击');
+            loadAttractions('default', 1, 50);
+        });
+        
+        // 加载景点数据
+        function loadAttractions(sortType = 'default', page = 1, pageSize = 50) {
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('card-grid').style.display = 'none';
+            
+            // 更新当前排序类型和页码
+            currentSortType = sortType;
+            currentPage = page;
+            
+            // 获取筛选条件
+            const region = document.getElementById('region').value;
+            const heat = document.getElementById('heat').value;
+            const rating = document.getElementById('rating').value;
+            const search = document.getElementById('searchInput').value;
+            
+            console.log('筛选条件:', {
+                region: region,
+                heat: heat,
+                rating: rating,
+                search: search
+            });
+            
+            // 构建API URL
+            let sortParam = sortType === 'rating' ? 'rating' : 'rating';
+            let apiUrl = `../api/attractions?page=${page}&pageSize=${pageSize}&sort=${sortParam}`;
+            
+            // 添加筛选参数
+            if (region) {
+                apiUrl += `&region=${encodeURIComponent(region)}`;
+            }
+            if (heat) {
+                apiUrl += `&heat=${encodeURIComponent(heat)}`;
+            }
+            if (rating) {
+                apiUrl += `&rating=${encodeURIComponent(rating)}`;
+            }
+            if (search) {
+                apiUrl += `&search=${encodeURIComponent(search)}`;
+            }
+            
+            console.log('API URL:', apiUrl);
+            
+            // 发送请求获取数据
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    // 隐藏加载状态
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('card-grid').style.display = 'grid';
+                    
+                    // 更新景点数量
+                    document.getElementById('attraction-count').textContent = `共找到 ${data.total} 个景点`;
+                    
+                    // 更新总页数
+                    totalPages = data.totalPages;
+                    
+                    // 清空卡片网格
+                    const cardGrid = document.getElementById('card-grid');
+                    cardGrid.innerHTML = '';
+                    
+                    // 检查是否有结果
+                    if (data.attractions.length === 0) {
+                        cardGrid.innerHTML = `
+                            <div class="no-results">
+                                <h2>没有匹配的结果</h2>
+                                <p>抱歉，根据您的筛选条件，没有找到匹配的景点。请尝试调整筛选条件后重新搜索。</p>
+                            </div>
+                        `;
+                    } else {
+                        // 生成景点卡片
+                        data.attractions.forEach(attraction => {
+                            const card = document.createElement('div');
+                            card.className = 'card';
+                            card.onclick = () => window.location.href = `spot_detail.html?id=${attraction.id}`;
+                            
+                            // 景点图片
+                            let imageUrl = attraction.imageUrl;
+                            if (!imageUrl) {
+                                // 对于没有图片的景点，使用一个显示"暂无图片"的占位图
+                                imageUrl = 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22300%22%20height%3D%22200%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_15e88001ae1%20text%20%7B%20fill%3A%20%23999%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A15pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_15e88001ae1%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23f5f5f5%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%22115%22%20y%3D%22100%22%3E暂无图片%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E';
+                            }
+                            
+                            // 景点描述
+                            let description = attraction.description || '暂无描述';
+                            if (description.length > 100) {
+                                description = description.substring(0, 100) + '...';
+                            }
+                            
+                            // 景点地址
+                            let address = attraction.address || '暂无地址';
+                            if (address.length > 20) {
+                                address = address.substring(0, 20) + '...';
+                            }
+                            
+                            // 构建卡片HTML
+                            card.innerHTML = `
+                                <img src="${imageUrl}" alt="${attraction.name}">
+                                <div class="card-body">
+                                    <h3 class="card-title">${attraction.name}</h3>
+                                    <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 10px;">
+                                        <span class="rating">${attraction.rating || '暂无评分'}${attraction.rating ? ' ★' : ''}</span>
+                                        <span style="color: #999; font-size: 14px;">(${attraction.reviewCount || 0}条评价)</span>
+                                    </div>
+                                    <p class="card-text">${description}</p>
+                                    <div class="card-meta">
+                                        <span>${address}</span>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            // 添加到卡片网格
+                            cardGrid.appendChild(card);
+                        });
+                        
+                        // 添加卡片悬停效果
+                        document.querySelectorAll('.card').forEach(card => {
+                            card.addEventListener('mouseenter', function() {
+                                this.style.cursor = 'pointer';
+                            });
+                        });
+                    }
+                    
+                    // 更新分页控件
+                    updatePagination();
+                })
+                .catch(error => {
+                    console.error('加载景点数据失败:', error);
+                    document.getElementById('loading').innerHTML = '<p style="color: red;">加载失败，请刷新页面重试</p>';
+                });
+        }
+        
+        // 更新分页控件
+        function updatePagination() {
+            const pagination = document.querySelector('.pagination');
+            if (!pagination) return;
+            
+            // 清空分页控件
+            pagination.innerHTML = '';
+            
+            // 首页按钮
+            const firstBtn = document.createElement('a');
+            firstBtn.href = '#';
+            firstBtn.textContent = '首页';
+            firstBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentPage > 1) {
+                    console.log('点击首页，目标页:', 1);
+                    loadAttractions(currentSortType, 1, 50);
+                }
+            };
+            if (currentPage === 1) {
+                firstBtn.style.opacity = '0.5';
+                firstBtn.onclick = null;
+            }
+            pagination.appendChild(firstBtn);
+            
+            // 上一页按钮
+            const prevBtn = document.createElement('a');
+            prevBtn.href = '#';
+            prevBtn.textContent = '上一页';
+            prevBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentPage > 1) {
+                    console.log('点击上一页，当前页:', currentPage, '目标页:', currentPage - 1);
+                    loadAttractions(currentSortType, currentPage - 1, 50);
+                }
+            };
+            if (currentPage === 1) {
+                prevBtn.style.opacity = '0.5';
+                prevBtn.onclick = null;
+            }
+            pagination.appendChild(prevBtn);
+            
+            // 页码按钮
+            const maxPageButtons = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPageButtons / 2));
+            let endPage = Math.min(totalPages, startPage + maxPageButtons - 1);
+            startPage = Math.max(1, endPage - maxPageButtons + 1);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('a');
+                pageBtn.href = '#';
+                pageBtn.textContent = i;
+                if (i === currentPage) {
+                    pageBtn.className = 'active';
+                }
+                pageBtn.onclick = (e) => {
+                    e.preventDefault();
+                    console.log('点击页码:', i);
+                    loadAttractions(currentSortType, i, 50);
+                };
+                pagination.appendChild(pageBtn);
+            }
+            
+            // 下一页按钮
+            const nextBtn = document.createElement('a');
+            nextBtn.href = '#';
+            nextBtn.textContent = '下一页';
+            nextBtn.onclick = (e) => {
+                e.preventDefault();
+                if (currentPage < totalPages) {
+                    console.log('点击下一页，当前页:', currentPage, '目标页:', currentPage + 1);
+                    loadAttractions(currentSortType, currentPage + 1, 50);
+                }
+            };
+            if (currentPage === totalPages) {
+                nextBtn.style.opacity = '0.5';
+                nextBtn.onclick = null;
+            }
+            pagination.appendChild(nextBtn);
+            
+            // 末页按钮
+            const lastBtn = document.createElement('a');
+            lastBtn.href = '#';
+            lastBtn.textContent = '末页';
+            lastBtn.onclick = (e) => {
+                e.preventDefault();
+                console.log('点击末页，目标页:', totalPages);
+                loadAttractions(currentSortType, totalPages, 50);
+            };
+            pagination.appendChild(lastBtn);
+            
+            // 页码输入
+            const pageInput = document.createElement('span');
+            pageInput.style.marginLeft = '10px';
+            pageInput.style.fontSize = '14px';
+            pageInput.innerHTML = `共 ${totalPages} 页，到第 <input type="text" style="width: 40px; padding: 5px; text-align: center;" value="${currentPage}" id="pageInput"> 页`;
+            pagination.appendChild(pageInput);
+            
+            // 确定按钮
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = 'btn';
+            confirmBtn.style.marginLeft = '10px';
+            confirmBtn.style.padding = '5px 15px';
+            confirmBtn.textContent = '确定';
+            confirmBtn.onclick = () => {
+                const page = parseInt(document.getElementById('pageInput').value);
+                if (page && page >= 1 && page <= totalPages) {
+                    console.log('点击确定按钮，目标页:', page);
+                    loadAttractions(currentSortType, page, 50);
+                }
+            };
+            pagination.appendChild(confirmBtn);
+        }
+        
+        // 页面加载完成后加载城市列表和景点数据
+        window.onload = function() {
+            // 检查URL参数中的城市
+            const urlParams = new URLSearchParams(window.location.search);
+            const city = urlParams.get('city');
+            
+            // 加载城市列表，完成后设置城市并加载景点
+            loadCities(city);
+        };
+        
+        // 加载城市列表
+        function loadCities(selectedCity) {
+            fetch('../api/attractions/cities')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('城市列表:', data);
+                    const regionSelect = document.getElementById('region');
+                    
+                    // 清空现有选项（保留"全部"选项）
+                    const allOption = regionSelect.querySelector('option[value=""]');
+                    regionSelect.innerHTML = '';
+                    regionSelect.appendChild(allOption);
+                    
+                    // 添加城市选项
+                    data.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city.name;
+                        option.textContent = city.name;
+                        regionSelect.appendChild(option);
+                    });
+                    
+                    // 设置选中的城市
+                    if (selectedCity) {
+                        console.log('设置选中的城市:', selectedCity);
+                        regionSelect.value = selectedCity;
+                    }
+                    
+                    // 加载景点数据
+                    loadAttractions();
+                })
+                .catch(error => {
+                    console.error('加载城市列表失败:', error);
+                    // 即使加载城市列表失败，也尝试加载景点数据
+                    loadAttractions();
+                });
+        }
+    </script>
+</body>
+</html>

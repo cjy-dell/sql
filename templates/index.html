@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>景点列表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .sort-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .attractions-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .attraction-card {
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .attraction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .card-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .attraction-card:hover .card-image img {
+            transform: scale(1.05);
+        }
+        
+        .heart-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .heart-icon:hover {
+            background-color: rgba(255, 99, 71, 0.9);
+            color: white;
+        }
+        
+        .card-content {
+            padding: 15px;
+        }
+        
+        .attraction-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .rating-score {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff9800;
+            margin-right: 5px;
+        }
+        
+        .stars {
+            color: #ff9800;
+            font-size: 14px;
+        }
+        
+        .address {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+            height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>景点列表</h1>
+        </div>
+        
+        <div class="filter-section">
+            <h2>筛选条件</h2>
+            <form method="get" action="/">
+                <div class="filter-form">
+                    <div class="filter-item">
+                        <label for="region">地区:</label>
+                        <select name="region" id="region" class="filter-select">
+                            <option value="all" {% if region == 'all' %}selected{% endif %}>全部</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}" {% if region == city %}selected{% endif %}>{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="filter-item">
+                        <label for="heat">热度:</label>
+                        <select name="heat" id="heat" class="filter-select">
+                            <option value="all" {% if heat == 'all' %}selected{% endif %}>全部</option>
+                            <option value="high" {% if heat == 'high' %}selected{% endif %}>热度最高</option>
+                            <option value="low" {% if heat == 'low' %}selected{% endif %}>热度最低</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-item">
+                        <label for="rating">评分:</label>
+                        <select name="rating" id="rating" class="filter-select">
+                            <option value="all" {% if rating_filter == 'all' %}selected{% endif %}>全部</option>
+                            <option value="4.5+" {% if rating_filter == '4.5+' %}selected{% endif %}>4.5分以上</option>
+                            <option value="4.0+" {% if rating_filter == '4.0+' %}selected{% endif %}>4.0分以上</option>
+                            <option value="3.5+" {% if rating_filter == '3.5+' %}selected{% endif %}>3.5分以上</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-item search-item">
+                        <input type="text" name="search" id="search" placeholder="搜索景点..." value="{{ search_query }}" class="search-input">
+                    </div>
+                    
+                    <div class="filter-item">
+                        <button type="button" class="reset-btn" onclick="window.location.href='/'">重置</button>
+                        <button type="submit" class="filter-btn">筛选</button>
+                        <button type="submit" class="search-btn" name="search_only" value="true">搜索</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <style>
+            .filter-section {
+                background-color: #fff;
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 30px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+            
+            .filter-section h2 {
+                font-size: 18px;
+                font-weight: bold;
+                margin-bottom: 15px;
+                color: #333;
+            }
+            
+            .filter-form {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+            
+            .filter-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            
+            .filter-select {
+                padding: 8px 12px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                font-size: 14px;
+                min-width: 120px;
+            }
+            
+            .search-input {
+                padding: 8px 12px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                font-size: 14px;
+                min-width: 200px;
+            }
+            
+            .search-btn, .reset-btn, .filter-btn {
+                padding: 8px 16px;
+                border: none;
+                border-radius: 4px;
+                font-size: 14px;
+                cursor: pointer;
+                transition: background-color 0.3s ease;
+            }
+            
+            .search-btn {
+                background-color: #4CAF50;
+                color: white;
+            }
+            
+            .search-btn:hover {
+                background-color: #45a049;
+            }
+            
+            .reset-btn {
+                background-color: #f1f1f1;
+                color: #333;
+            }
+            
+            .reset-btn:hover {
+                background-color: #ddd;
+            }
+            
+            .filter-btn {
+                background-color: #ff9800;
+                color: white;
+            }
+            
+            .filter-btn:hover {
+                background-color: #f57c00;
+            }
+            
+            .search-item {
+                flex-grow: 1;
+            }
+            
+            @media (max-width: 768px) {
+                .filter-form {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+                
+                .filter-item {
+                    width: 100%;
+                }
+                
+                .filter-select, .search-input {
+                    flex-grow: 1;
+                }
+            }
+        </style>
+        
+        {% if attractions %}
+        <div class="attractions-list">
+            {% for attraction in attractions %}
+            <div class="attraction-card">
+                <a href="/attraction/{{ attraction.attraction_id }}" class="card-link">
+                    <div class="card-image">
+                        {% if attraction.image_url %}
+                        <img src="{{ attraction.image_url }}" alt="{{ attraction.name }}">
+                        {% else %}
+                        <div style="width: 100%; height: 100%; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #999;">无图片</div>
+                        {% endif %}
+                        <div class="heart-icon">❤</div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="attraction-name">{{ attraction.name }}</h3>
+                        <div class="rating">
+                            <span class="rating-score">{{ attraction.rating }}</span>
+                            <span class="stars">★★★★★</span>
+                        </div>
+                        {% if attraction.address %}
+                        <div class="address">{{ attraction.address }}</div>
+                        {% endif %}
+                        {% if attraction.description %}
+                        <div class="description">{{ attraction.description }}</div>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-results">
+            <h2>没有匹配的结果</h2>
+            <p>抱歉，根据您的筛选条件，没有找到匹配的景点。请尝试调整筛选条件后重新搜索。</p>
+            <button class="reset-btn" onclick="window.location.href='/'"><strong>重置筛选条件</strong></button>
+        </div>
+        {% endif %}
+        
+        <style>
+            .no-results {
+                background-color: #fff;
+                border-radius: 8px;
+                padding: 60px 40px;
+                text-align: center;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                margin-bottom: 30px;
+            }
+            
+            .no-results h2 {
+                font-size: 24px;
+                font-weight: bold;
+                margin-bottom: 20px;
+                color: #333;
+            }
+            
+            .no-results p {
+                font-size: 16px;
+                color: #666;
+                margin-bottom: 30px;
+                line-height: 1.6;
+            }
+            
+            .no-results .reset-btn {
+                padding: 12px 24px;
+                font-size: 16px;
+                background-color: #ff9800;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: background-color 0.3s ease;
+            }
+            
+            .no-results .reset-btn:hover {
+                background-color: #f57c00;
+            }
+        </style>
+        
+        <div class="footer">
+            <p>© 2026 景点信息系统</p>
+        </div>
+    </div>
+</body>
+</html>
